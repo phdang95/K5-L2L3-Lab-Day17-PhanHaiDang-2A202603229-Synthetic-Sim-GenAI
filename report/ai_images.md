@@ -1,7 +1,57 @@
 # Ảnh sinh bằng AI
 
 - Model / công cụ:
+  - Kết hợp 2 công cụ Text-to-Image (chỉ dùng cho mục đích học thuật/huấn luyện thị giác máy tính đường bộ, tuân thủ giấy phép **CreativeML OpenRAIL-M** đối với Stable Diffusion v1.5):
+    1. **Gemini / Imagen Text-to-Image** (góc rộng 16:9 chuẩn hóa về `768×432` PNG): sinh nhóm ảnh gốc chất lượng cao (`g1_01`–`g1_03`, `g2_01`–`g2_03`, `g3_01`–`g3_02`, `g4_01`–`g4_03`, `g5_01`–`g5_02`).
+    2. **Stable Diffusion v1.5 (`stable-diffusion-v1-5/stable-diffusion-v1-5`, thư viện `diffusers`)** ở kích thước `640×384` PNG: chạy thử nghiệm đợt 1 với `LCMScheduler` (`4 steps, guidance_scale = 1.3`) và đợt 2 với `DPMSolverMultistepScheduler` (`Karras sigmas, 14 steps, guidance_scale = 7.5`) để bổ sung các ảnh `g1_04`, `g2_04`, `g3_03`–`g3_05`, `g4_04`, `g5_03`–`g5_04`.
+  - Công cụ gán nhãn & hậu kiểm: Khởi tạo khung sơ bộ bằng `YOLOv8s` kết hợp chỉnh sửa, rà soát từng ảnh trên trình gán nhãn `scripts/label_ai.py` (`out/label_ai.html` → xuất chuẩn CVAT for images 1.1 `ai_images/boxes.xml`).
+
 - Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
+  - **Negative prompt chung (cho Stable Diffusion v1.5):**
+    `motion blur, blurry, out of focus, bokeh, empty road, no people, aerial view, bird eye view, cartoon, illustration, painting, deformed limbs, warped wheels, watermark, text, HUD`
+  - **Nhóm G1 — Trẻ em xuất hiện từ sau xe buýt đang đỗ (`g1_01.png` – `g1_04.png`, 4 ảnh):**
+    - `Photorealistic forward-facing car dashcam wide-angle photograph looking straight down a two-lane Vietnamese residential street on an overcast morning, stationary blue-and-white Vietnamese city bus parked on the right curb, an elementary school boy with a backpack stepping out from behind the parked bus into the lane, parked sedan and SUV on the left, tube houses (nha ong) and utility poles, no HUD, no watermark`
+    - `Photorealistic forward-facing car dashcam wide-angle photograph on a Vietnamese residential street during warm late afternoon sunlight, green-and-yellow city bus parked on the right, young schoolgirl with pink backpack stepping out behind the bus onto the road, oncoming white sedan on the left and parked black car on the right`
+    - `Photorealistic forward-facing car dashcam wide-angle photograph along a wet Vietnamese residential street just after light rain, white-and-orange commuter bus parked on the left, schoolchild in light blue raincoat stepping out past the front corner of the bus, red hatchback and parked silver SUV on the right`
+    - `One school child pedestrian walking in front of a parked blue city bus and a silver car on a Vietnamese residential street, street-level dashcam photo, sharp focus, daytime`
+  - **Nhóm G2 — Đêm mưa, người băng qua đường (`g2_01.png` – `g2_04.png`, 4 ảnh):**
+    - `Photorealistic forward-facing car dashcam photograph at night in heavy rain on an urban street in Hanoi, wet asphalt glistening with yellow streetlight and headlight reflections, pedestrian in bright yellow poncho raincoat crossing directly in front of a stopped Hanoi city bus, sedans in adjacent lanes`
+    - `Photorealistic forward-facing car dashcam photograph at night in pouring rain on a Hanoi street, rain-streaked windshield, two pedestrians holding umbrellas crossing wet zebra crosswalk against oncoming car headlight glare and red brake lights`
+    - `Photorealistic forward-facing car dashcam photograph at night during heavy rain approaching an urban intersection in Hanoi, waiting cars with glowing red brake lights reflecting on wet pavement, hooded pedestrian with backpack stepping off right curb onto crosswalk`
+    - `Two pedestrians holding umbrellas walking across a wet crosswalk in front of a city bus and cars at night in rain, Hanoi street-level dashcam photo, wet road reflections, sharp focus`
+  - **Nhóm G3 — Ngõ hẹp ban ngày, nhiều người và xe đỗ (`g3_01.png` – `g3_05.png`, 5 ảnh):**
+    - `Realistic forward-facing wide-angle car dashcam photograph driving slowly through a narrow Ho Chi Minh City residential alley (hem) under overcast daytime sky, silver sedan and small white box delivery van parked tightly on the left, four local residents walking along the narrow lane, shop signs and overhead wires`
+    - `Realistic forward-facing wide-angle car dashcam photograph down a narrow Vietnamese residential lane during daytime, compact white-and-blue passenger minibus stopped on the left curb, four pedestrians carrying market bags walking past street-side market stalls`
+    - `Three pedestrians walking past two parked sedan cars in a narrow Vietnamese urban alley flanked by narrow houses daytime, street-level dashcam photo, sharp focus`
+    - `People walking beside a parked white car and a minibus in a narrow Hanoi residential lane with shopfronts daytime, street-level dashcam photo, sharp focus`
+    - `Realistic forward-facing car dashcam photo, daytime narrow Vietnamese residential alley, two parked sedan cars along narrow lane, pedestrian stepping out between parked cars, overhead wires, realistic proportions`
+  - **Nhóm G4 — Sương mù hoặc ngược sáng (`g4_01.png` – `g4_04.png`, 4 ảnh):**
+    - `Forward-facing car dashcam photograph down a two-lane Vietnamese suburban national highway in northern Vietnam during dense morning fog, yellow-and-green passenger bus with dim red taillights ahead, silver sedan and dark SUV in mist, pedestrian in conical hat walking on right roadside shoulder`
+    - `Forward-facing car dashcam photograph on a Vietnamese provincial town road in thick morning mist, green city bus with glowing red brake lights, parked white hatchback on right curb, distant sedan in haze, pedestrian waiting near faded crosswalk on left`
+    - `Forward-facing car dashcam photograph on a foggy overcast dawn street in Vietnam, two oncoming cars with bright headlights flaring through fog on left lane, blue-and-white passenger bus stopped on right with pedestrians in raincoats stepping onto road edge behind it`
+    - `One green passenger bus, two sedan cars, and a pedestrian walking on the right roadside on a Vietnamese road in dense morning fog, street-level dashcam photo, sharp focus`
+  - **Nhóm G5 — Giờ tan tầm đông đúc (`g5_01.png` – `g5_04.png`, 4 ảnh):**
+    - `Photorealistic wide-angle forward-facing car dashcam photograph stuck in dense late afternoon rush-hour traffic at an intersection in Ho Chi Minh City, green-and-white city bus, queued sedans/SUVs/taxis across lanes with mutual occlusion, clearly distinguishable pedestrians crossing zebra crosswalk`
+    - `Photorealistic wide-angle forward-facing car dashcam photograph on a multi-lane avenue in Hanoi under overcast evening rush hour, two city buses (blue VinBus and yellow-red Hanoi bus) surrounded by closely packed cars, pedestrians on right sidewalk near bus stop`
+    - `A green city bus, four sedan cars queued in traffic, and pedestrians crossing a zebra crosswalk on a crowded Vietnamese city street at rush hour, street-level dashcam photo, sharp focus`
+    - `Two city buses, multiple cars in traffic jam, and pedestrians walking on sidewalk on a busy Hanoi street at evening rush hour, street-level dashcam photo, sharp focus`
+
+- Số ảnh sinh ra: **33 ảnh**            Số ảnh giữ lại: **21 ảnh** *(loại bỏ **12 ảnh** hỏng/không đạt yêu cầu; 21 ảnh giữ lại phân bổ đủ 5 nhóm: `G1: 4`, `G2: 4`, `G3: 5`, `G4: 4`, `G5: 4`)*
+
 - Lỗi thường gặp ở ảnh AI:
+  1. **Mất chủ thể hoặc nhòe bokeh toàn khung khi CFG/số bước lấy mẫu thấp (11/12 ảnh bị loại thuộc đợt `LCM-LoRA 4 steps, CFG = 1.3`):** Khi prompt dài và chứa từ khóa thời tiết mạnh (`heavy rain, night reflections`, `golden-hour sun glare`), mô hình dễ chỉ vẽ mặt đường ướt lóa đèn bokeh hoặc đường trống nắng chiếu mà bỏ quên hoàn toàn `person`, `bus` hoặc nhảy sang góc máy cao như camera giao thông/flycam thay vì góc nhìn dashcam ngang tầm mắt.
+  2. **Biến dạng hình học bánh xe, thân xe và chi người (đặc biệt ở ảnh Stable Diffusion 1.5):** Một ảnh ngược sáng (`g4_dpm_05` — đã loại) sinh ra chiếc ô tô trắng bên trái bị méo bẹp cửa xe và lệch trục bánh; ở một số ảnh SD 1.5 giữ lại (`g3_03`, `g5_03`), cẳng chân người đi bộ ở xa hơi mảnh/dính nhẹ hoặc cửa xếp đầu xe buýt bị cong không đối xứng.
+  3. **Chữ tiếng Việt và biển số xe bị sai chính tả / ký tự vô nghĩa (gibberish text):** Dù bố cục bảng hiệu rất giống Việt Nam, phần chữ chi tiết trên biển quảng cáo hoặc bảng LED xe buýt thường bị biến dạng dấu tiếng Việt (ví dụ `"NHIUN TRICH THORG"` trên mái hiên `g1_01`, `"BẾN SE OOD LÀNH"` trên kính sau xe buýt `g4_02`, hay định dạng biển số lạ như `296-123.45` ở `g1_03`).
+  4. **Phi logic về quy tắc giao thông và ngữ cảnh hành vi:** Một số ảnh đặt xe buýt đỗ ngược chiều làn đường (`g1_03` xe buýt quay đầu về phía camera ở lề trái trong khi xe con bên phải chạy xuôi chiều), người đi bộ sang đường nhưng vẫn đội mũ bảo hiểm xe máy (`g4_02`, `g5_01`), hoặc nhóm người đi bộ dàn hàng ngang giữa ngõ mà không tránh xe đang tới (`g3_01`, `g3_03`).
+
 - So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+  - **Ảnh AI vượt trội hơn CARLA ở 4 điểm:**
+    1. *Độ chân thực quang học và chất liệu bề mặt (Photorealism & Sensor Domain Gap thấp):* Tái hiện cực kỳ tự nhiên hiệu ứng hạt mưa bám kính chắn gió, cần gạt nước, lóa đèn pha ngược chiều (glare/bloom), phản xạ đèn phanh đỏ loang trên mặt đường nhựa ướt đêm mưa (`G2`), sương mù tán xạ ánh sáng theo chiều sâu (`G4`) — không bị lỗi vân mặt đường chia ô bàn cờ hay mặt nhựa khô cứng như lô CARLA S-01.
+    2. *Bối cảnh bản địa Việt Nam đặc trưng:* Sinh được ngay nhà ống san sát, mái tôn, biển hiệu tạp hóa/quán phở/hiệu thuốc, dây điện chằng chịt, nón lá, áo mưa cánh dơi, xe máy chen chúc và ngõ/hẻm hẹp (`G3`, `G5`) mà bản đồ Âu-Mỹ `Town03` của CARLA hoàn toàn không có tài sản 3D (3D assets).
+    3. *Đa dạng ngoại hình và tư thế đối tượng:* Trẻ em đeo cặp sách nhiều độ tuổi, người cầm ô, mặc áo mưa, mang túi đi chợ, người ngồi trên xe hai bánh — khắc phục triệt để lỗi lặp đi lặp lại duy nhất 1 model nhân vật nữ mặc đồ bảo hộ kaki trong cả 30/30 ảnh CARLA.
+    4. *Không bị lỗi xuyên thấu lưới 3D cứng (Mesh Clipping):* Không xảy ra cảnh bánh xe buýt lún chìm vào bê tông vỉa hè, đuôi xe đâm xuyên thân cây hay xe buýt cắm vuông góc 90° sát vách tường chắn như khi đặt tọa độ cứng trong CARLA.
+  - **Ảnh AI kém hơn CARLA ở 4 điểm:**
+    1. *Không có nhãn Ground-Truth tự động và đa phương thức:* Ảnh AI bắt buộc phải tốn công gán nhãn 2D box thủ công (hoặc bán tự động rồi rà sửa tay từng ảnh, dễ chủ quan ở ranh giới che khuất) và hoàn toàn không xuất kèm được nhãn Instance/Semantic Segmentation chính xác tới từng pixel, chỉ số `visibility` định lượng, bản đồ chiều sâu (`depth_mm`) hay đám mây điểm `LiDAR` như CARLA.
+    2. *Khó kiểm soát chính xác tham số vật lý và hình học 3D:* Không thể chỉ định chính xác xe buýt cách camera đúng `10.5 m`, chiều cao camera `1.6 m`, `pitch = -5°`, `FOV = 90°` hay tạo chuỗi video nhiều frame liên tiếp nhất quán thời gian (temporal consistency) để đánh giá theo dõi đối tượng (tracking).
+    3. *Rủi ro sai lệch cấu trúc giải phẫu/cơ khí (Hallucination):* Dễ sinh ra chi người thừa/thiếu, bánh xe méo, đầu-đuôi xe lẫn lộn hoặc chi tiết đám đông ở xa bị nhòe dính vào nhau khiến ranh giới vật thể khó xác định hơn mô hình 3D chuẩn của CARLA.
+    4. *Ràng buộc bản quyền model và thiên kiến dữ liệu:* Phải kiểm tra kỹ điều khoản sử dụng đầu ra của từng checkpoint (như CreativeML OpenRAIL-M) và tốn bước lọc bỏ tỷ lệ ảnh hỏng khá cao (~36% trong thực nghiệm này).

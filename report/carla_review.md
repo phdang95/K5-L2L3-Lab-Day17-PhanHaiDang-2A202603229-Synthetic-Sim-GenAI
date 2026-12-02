@@ -8,9 +8,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 0043cbf5.png](../labels_carla/overlay/0043cbf5.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bầu trời xám đen chập tối phù hợp góc mặt trời `-8°`, có một bóng đèn đường ló nhẹ trên nóc xe buýt, nhưng tổng thể ảnh khá sáng (`mean_rgb = 93.2`) do đèn pha xe gắn camera chiếu thẳng vào hông xe và đèn pha xe buýt rọi sang lề phải. Bối cảnh là đại lộ nhiều làn có vạch đôi vàng ở giữa và vạch đứt trắng, bên trái là chung cư góc bo tròn màu nâu đỏ kèm cây cọ, bên phải là nhà dân 2 tầng có hàng rào hiên trắng. Xe buýt Mitsubishi Fuso Rosa trắng sọc xanh-đen (`bus #1`) chắn ngang vuông góc gần trọn mặt đường cách xe khoảng 10–11 m (đúng cự ly S-01), nhưng xuất hiện **lỗi vật lý rõ rệt: bánh trước bên phải bị lơ lửng trên không cách mặt nhựa khoảng 15–20 cm**. Người đi bộ `person #3` (nữ mặc đồng phục bảo hộ vàng nâu có đệm gối đen) bước từ phải sang trái hoàn toàn phía trước thân xe buýt (`visibility = 1.000`, không bị che khuất). So với S-01, hiệu ứng mưa (`rain = 42`) quá yếu (chỉ có vài vệt cực mảnh bên trái và bóng ẩm rất mờ dưới gầm xe), đồng thời thiếu hẳn xe con phía trước, người khuất sau xe buýt và lưu lượng giao thông xung quanh.
+- Nhận xét nhãn: Khung 2D box và instance mask của cả `bus #1` (`bbox = [224, 73, 579, 242]`, `visibility = 0.986`) lẫn `person #3` (`bbox = [528, 208, 42, 128]`, `visibility = 1.000`) đều bám rất sát biên vật thể; cạnh phải box của xe buýt vươn rộng ra trước đầu xe là do bao trọn cả cụm gương chiếu hậu nhô dài bên phải, và phần thân xe bị người đi bộ che (~1.4%) đã được trừ chính xác khỏi mask vàng. Cả hai nhãn này đều đạt chất lượng tốt để giữ lại huấn luyện, tuy nhiên trong `objects.json` có tới 14 actor bị che hoàn toàn (`visibility = 0.0`, `bbox = null`, gồm 11 `car` và 3 `person`) cần lọc bỏ khi xuất tập nhãn 2D. Không có đối tượng thuộc 3 lớp mục tiêu nào nhìn thấy trên ảnh mà bị thiếu nhãn.
+- Cần cải thiện kịch bản: Bật mô phỏng vật lý tiếp đất (`set_simulate_physics(True)` hoặc chiếu raycast xuống mặt đường trước khi chụp) để triệt tiêu lỗi bánh trước xe buýt lơ lửng, đồng thời xoay góc `yaw` xe buýt đỗ chéo cặp lề phải (`15°–30°`) thay vì chắn ngang cứng `90°` giữa đường; tăng `precipitation` lên `70–85` kèm `precipitation_deposits = 75–90` để thấy rõ hạt mưa và vũng nước phản chiếu; dịch điểm xuất phát của `person #3` ra phía sau đầu xe buýt để tạo pha bước ra từ điểm mù với che khuất bán phần (`visibility ~ 0.35–0.65`) và spawn thêm 1–2 `car` lưu thông thực tế trong FOV camera.
 
 ## 02. 097fbf54.png
 
@@ -18,9 +18,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 097fbf54.png](../labels_carla/overlay/097fbf54.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Trời tối có đèn cao áp tỏa quầng sáng trắng phía trên nóc xe buýt (`mean_rgb = 85.2`), mặt đường nhựa dọc trục giữa có vệt bóng phản chiếu đèn pha ẩm ướt rõ hơn ảnh 01 nhưng vẫn hầu như không thấy hạt mưa rơi trong không trung. Bối cảnh gồm dải phân cách bê tông cao trồng cây xanh bên trái và bức tường chắn cao ốp gạch xám chạy dọc bên phải bản đồ Town03. Xe buýt Fuso Rosa (`bus #1`) nằm chắn ngang khá gần camera (khoảng 8–9 m) và mắc **lỗi xuyên thấu hình học (mesh clipping) nghiêm trọng kép: phần đuôi xe bên trái đâm xuyên thẳng qua thân và tán cây xanh, đồng thời lốp sau lún chìm vào khối bê tông dải phân cách**. Người đi bộ `person #3` lặp lại y hệt nhân vật nữ mặc đồ bảo hộ ở ảnh 01, bước từ trái sang phải ngang trước bánh trước xe buýt mà không hề bị che khuất (`visibility = 1.000`). Dù kịch bản đã sinh tổng cộng 41 actor (sát ngưỡng tối đa S-01), cả 29 xe con và 10 người đi bộ khác đều khuất sạch sau tường và xe buýt nên khung hình vẫn trống vắng.
+- Nhận xét nhãn: Nhãn của `person #3` (`bbox = [620, 207, 48, 145]`, `visibility = 1.000`) ôm sát chính xác từ đầu tới mũi giày. Với `bus #1` (`bbox = [96, 52, 659, 271]`, `visibility = 0.938`), mặc dù bộ xuất nhãn tự động của CARLA đã trừ đúng phần tán lá và thân cây che phía trước khỏi mask xe buýt, hình thái biên dưới bánh sau bị cắt ngang do lún vào vỉa hè và thân xe mọc xuyên qua cây tạo ngữ cảnh thị giác sai lệch — **nên loại bỏ toàn bộ frame lỗi vật lý này khỏi tập huấn luyện** thay vì cố giữ, đồng thời lọc bỏ 39 bản ghi `visibility = 0.0` (`29 car`, `10 person`) trong `objects.json`. Không có vật thể mục tiêu nào xuất hiện trong ảnh mà thiếu nhãn.
+- Cần cải thiện kịch bản: Ràng buộc kiểm tra va chạm hình học 3D khi spawn xe buýt (`try_spawn_actor` kết hợp kiểm tra khoảng tịnh không với hàng cây và gờ phân cách) để đưa toàn bộ thân xe vào trong lòng đường nhựa; đa dạng hóa blueprint người đi bộ (`walker.pedestrian.*` gồm trẻ em, người mặc áo khoác tối màu hoặc cầm ô) thay vì tái sử dụng một model duy nhất; bố trí lại các điểm spawn xe tự do vào ngay đoạn đường trước và sau xe buýt để phương tiện phụ thực sự lọt vào khung nhìn camera.
 
 ## 03. 1351ff43.png
 
@@ -28,9 +28,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 1351ff43.png](../labels_carla/overlay/1351ff43.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bầu trời chập tối nhưng ngã tư được chiếu sáng rất mạnh bởi hai cột đèn đường đôi kết hợp đèn pha xe gắn camera (`mean_rgb = 95.6`), khiến mặt đường rộng phẳng lì trông xám khô như chiều tà khô ráo (chỉ lấm tấm vài vệt mưa cực mờ góc trái dưới và một vệt sẫm nhỏ ở góc phải xa). Phía sau đầu xe buýt là chung cư trắng 5 tầng, cột đèn giao thông bật tín hiệu đỏ/xanh (có một đốm đèn xanh nhìn xuyên qua kính sau xe buýt) và cầu cạn khung thép nâu gỉ ở rìa phải. Xe buýt `bus #1` đặt chắn ngang cứng nhắc ngay chính giữa tâm ngã tư cách xe khoảng 11 m, thiếu bóng đổ tiếp xúc (contact shadow) dưới bánh sau nên trông như bị cắt ghép lơ lửng trên mặt nhựa; nhân vật `person #3` (vẫn cùng một ngoại hình) bước từ phải sang trái đè lên vạch đôi vàng phía trước xe buýt (`visibility = 0.999`). Ảnh vi phạm nặng yêu cầu mật độ S-01 khi toàn ngã tư lớn chỉ sinh 7 actor và không có lấy một xe con nào dừng đèn đỏ hay lưu thông qua giao lộ.
+- Nhận xét nhãn: Cả `bus #1` (`bbox = [133, 75, 569, 240]`, `visibility = 0.987`) và `person #3` (`bbox = [394, 210, 40, 120]`, `visibility = 0.999`) đều có box 2D và mask phân vùng khít sát thực thể, bao chuẩn cả gương phụ đầu xe buýt và khoảng hở giữa hai ống chân người đi bộ; vùng cửa sổ kính nhìn xuyên thấy chung cư trắng phía sau vẫn được tô đặc thuộc lớp `bus` đúng quy chuẩn instance segmentation. Không có vật thể nhỏ gây nhiễu trên ảnh, chỉ cần lọc bỏ 5 actor `car` ẩn (`visibility = 0.0`) trong `objects.json`, và không có đối tượng cần gán nhãn nào bị bỏ sót.
+- Cần cải thiện kịch bản: Tránh spawn xe buýt nằm chắn ngang chết cứng giữa tâm giao lộ mà nên dời xe buýt về sát vạch dừng đèn đỏ hoặc góc rẽ phải để hợp lý về hành vi giao thông, đồng thời bật Ambient Occlusion/Contact Shadows cho gầm xe; nâng `precipitation_deposits` lên `80+` và `precipitation = 65+` để mặt đường ngã tư phản chiếu ánh đèn xanh đỏ đêm mưa; tăng số xe spawn quanh các nhánh ngã tư (ít nhất 3–5 `car` dừng chờ đèn tín hiệu) và bổ sung người đi bộ khuất một nửa sau mũi xe buýt.
 
 ## 04. 1ec8b76a.png
 
@@ -38,9 +38,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 1ec8b76a.png](../labels_carla/overlay/1ec8b76a.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Khung cảnh tối trầm (`mean_rgb = 69.5`) thể hiện khá sát bầu không khí chập tối `sun = -8°`, nổi bật với đèn cao áp bên trái và dãy đèn rọi tường hình nón dọc bức tường chắn bên phải; mặt đường có độ bóng ẩm nhẹ kèm vài vệt nước sẫm màu bên phải nhưng hạt mưa rơi vẫn hầu như vô hình. Tuy nhiên, **nền cảnh bị lặp lại chính đoạn đường tường chắn ốp gạch xám và dải phân cách trồng cây của ảnh 02** (chỉ lùi góc máy xa hơn về phía trước ngã ba dốc lên bên phải, nơi có tòa nhà hiện đại phía trên tường). Xe buýt `bus #1` cách xe khoảng 11–12 m, không còn xuyên vào thân cây như ảnh 02 (thân cây nằm phía trước che một phần đuôi xe trái) nhưng phần đuôi xe vẫn vắt ngang bất hợp lý qua gờ bê tông dải phân cách cao. Điểm đạt kịch bản S-01 tốt nhất ở frame này là có thêm chiếc coupe màu đỏ sẫm (`car #16`) bật đèn pha và đèn hậu đỏ chạy lên nhánh dốc bên phải; ngược lại, nhân vật `person #3` (vẫn lặp lại cùng model nữ) bước từ dải phân cách trái sang phải ngay trước bánh sau xe buýt với `visibility = 1.000`, chưa tạo được tình huống khuất sau xe buýt lao ra.
+- Nhận xét nhãn: Ba đối tượng hiển thị đều có chất lượng nhãn xuất sắc và nên giữ lại toàn bộ: mask của `bus #1` (`bbox = [175, 86, 533, 230]`, `visibility = 0.926`) tách nền cực kỳ sắc nét quanh thân cây và tán lá tiền cảnh (không lem sang cây nhưng vẫn nối đúng phần đuôi xe lấp ló bên trái thân cây vào cùng `instance_id = 1`), trong khi `person #3` (`bbox = [264, 200, 44, 123]`, `visibility = 1.000`) và `car #16` (`bbox = [774, 227, 129, 39]`, `visibility = 1.000`) đều bám sát viền vật thể dù `car #16` nằm xa trong vùng tối. Chỉ cần lọc 34 actor ẩn (`visibility = 0.0`, gồm 23 `car` và 11 `person`) khỏi `objects.json`; không có vật thể khả kiến nào bị sót nhãn.
+- Cần cải thiện kịch bản: Bổ sung ràng buộc khoảng cách tối thiểu giữa các vị trí lấy mẫu camera trên Town03 để tránh lặp lại bối cảnh tường chắn của ảnh 02; chỉnh xe buýt đỗ song song dọc lề phải trước ngã ba thay vì vắt đuôi lên dải phân cách trái, đồng thời đảo chiều đi của người đi bộ bước từ vỉa hè phải qua sát mũi xe buýt để tạo che khuất thực sự từ thân xe; tăng `precipitation` lên `65–80` và thêm nhiễu hạt mưa/lóa đèn nhẹ trên camera đêm mưa.
 
 ## 05. 2b359456.png
 
@@ -48,9 +48,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 2b359456.png](../labels_carla/overlay/2b359456.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bầu trời đêm nhiều mây xám với đèn đường bật sáng phía xa bên phải, nhưng vùng tiền cảnh sáng rõ (`mean_rgb = 85.9`) nhờ đèn pha xe ego chiếu lên mặt nhựa và quảng trường lát gạch đỏ; có vài sọc mưa đứng rất mờ ở nửa phải ảnh cùng ánh đèn hậu đỏ của xe khuất phía sau hắt xuống gầm xe buýt, song bề mặt gạch và nhựa đường vẫn khô cứng, thiếu phản xạ ướt. Xe buýt `bus #1` đặt quá gần đầu xe (chỉ khoảng 7–8 m, gần hơn mức yêu cầu 10–12 m của S-01 nên choán gần hết nửa trái khung hình) và phạm **lỗi va chạm vật lý: bánh trước bên phải leo chìm vào bậc vỉa hè quảng trường và cản trước chạm xuyên nhẹ vào chậu hoa đá màu đen**. Nhân vật `person #3` (tiếp tục trùng lặp model nữ bảo hộ) bước từ trái sang phải hoàn toàn lộ diện trước hông xe buýt (`visibility = 0.999`), trong khi chiếc `car #4` phía sau bị thân xe buýt che tới 98.8% và cả quảng trường đi bộ rộng lớn bên phải hoàn toàn vắng bóng người.
+- Nhận xét nhãn: Nhãn của `bus #1` (`bbox = [20, 25, 713, 316]`, `visibility = 0.987`) và `person #3` (`bbox = [409, 205, 46, 156]`, `visibility = 0.999`) bám sát phần nhìn thấy (phần đáy lốp trước xe buýt chìm vào bậc vỉa hè được cắt đúng theo mép che khuất). Tuy nhiên, **`car #4` (`bbox = [444, 295, 77, 5]`, diện tích 385 px², chỉ có 55 pixel thực, `visibility = 0.012`) chỉ là một khe gầm mỏng dính cao 5 px lấp ló dưới bụng xe buýt**, hoàn toàn không mang đặc trưng hình dáng ô tô trên ảnh RGB — **bắt buộc phải lọc bỏ box nhiễu này** (áp ngưỡng `min_visible >= 0.10` hoặc chiều cao tối thiểu `>= 15–20 px`) cùng 9 actor `visibility = 0.0` (`2 car`, `7 person`). Quầy ki-ốt màu đỏ phía xa sau mũi xe buýt là vật tĩnh của bản đồ chứ không phải xe nên không bị thiếu nhãn.
+- Cần cải thiện kịch bản: Lùi khoảng cách spawn xe buýt ra đúng tầm `10–12 m` theo S-01 và giới hạn biên ngang để mũi xe không leo lên vỉa hè đâm vào chậu hoa quảng trường; dịch vị trí `car #4` lệch sang làn phải hoặc lùi lại để lộ ít nhất `25%–50%` thân xe qua đầu xe buýt và tích hợp bước hậu xử lý tự động loại bỏ mọi box có `visibility < 0.10`; cho spawn thực tế 3–5 người đi bộ dạo trên quảng trường lát gạch bên phải để khung cảnh đô thị tự nhiên hơn.
 
 ## 06. 316d1bd3.png
 
@@ -58,9 +58,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 316d1bd3.png](../labels_carla/overlay/316d1bd3.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Ảnh có độ tối chập tối và lớp mù mờ hậu cảnh bên trái khá sát thông số `sun = -8°` và `fog = 12` của kịch bản S-01 (`mean_rgb = 71.5`), với cột đèn đường tỏa ánh vàng ấm bên trái và một vũng nước phản chiếu ánh sáng khá thật ở mép giao lộ trái; dù vậy, toàn bộ mảng đường nhựa rộng ngay trước đầu xe vẫn xám lì khô ráo và không thấy hạt mưa rơi (`rain = 42` chưa lên hình). Bối cảnh là giao lộ ven đô có vạch đứt trắng uốn cong, tường bê tông cao bên trái và dãy nhà dân 2 tầng tường trắng mái đỏ kèm hàng rào xám thấp bên phải. Xe buýt `bus #1` chắn ngang giao lộ ở cự ly chuẩn khoảng 10 m nhưng **lốp trước bên phải lại bị lơ lửng nhẹ khỏi mặt đường phía trên vạch liền trắng**; nhân vật `person #3` (vẫn duy nhất model nữ đồ bảo hộ lần thứ 6 liên tiếp, đổ bóng dài dưới chân) đi từ trái sang phải ngay trước cửa xe buýt (`visibility = 1.000`). Cảnh thiếu hoàn toàn xe con phụ và người khuất sau xe buýt theo yêu cầu S-01.
+- Nhận xét nhãn: Hai đối tượng hiển thị gồm `bus #1` (`bbox = [180, 69, 628, 255]`, `visibility = 0.985`) và `person #3` (`bbox = [560, 208, 44, 138]`, `visibility = 1.000`) đều có bounding box và segmentation mask chuẩn xác, không bị lem vùng bóng đổ đen dưới mặt nhựa vào nhãn `person #3` và bao trọn cần gương phụ bên phải của xe buýt. Không có vật thể siêu nhỏ hay che khuất cực đoan trên khung hình; chỉ cần loại 10 bản ghi `visibility = 0.0` (`8 car`, `2 person`) trong `objects.json` và không có vật thể nào thấy được mà thiếu nhãn.
+- Cần cải thiện kịch bản: Cho xe buýt di chuyển ngắn bằng physics/autopilot rồi phanh dừng tại điểm mục tiêu thay vì gán cứng ma trận `Transform` trên mặt đường nghiêng khiến bánh trước lơ lửng; tăng `precipitation_deposits` lên `75–90` và `wetness = 85+` phủ đều toàn bộ mặt đường tiền cảnh kết hợp `precipitation = 65+`; đổi ngẫu nhiên quần áo người đi bộ sang tông màu tối đêm mưa và đặt thêm ít nhất 1 xe con rẽ qua nhánh giao lộ trái cùng 1 người đi bộ ló ra một nửa từ đầu xe buýt.
 
 ## 07. 3c3a5540.png
 
@@ -68,9 +68,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 3c3a5540.png](../labels_carla/overlay/3c3a5540.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bầu trời đêm nhiều mây xám có hai đèn cao áp chiếu sáng trên nóc xe buýt và dàn đèn tín hiệu giao thông đỏ phía xa bên trái (`mean_rgb = 88.5`); dưới gầm xe buýt có ánh đèn trắng và vệt phản xạ đỏ nhòe trên mặt nhựa hơi ẩm, nhưng vùng đường tiền cảnh vẫn khô sáng và thiếu hẳn vệt mưa rơi. Bối cảnh đại lộ có dải phân cách bê tông rộng bên trái, còn bên phải **lặp lại chính tòa chung cư gạch nâu đỏ góc bo tròn của ảnh 01** từ hướng đường vuông góc. Xe buýt `bus #1` cách xe khoảng 11–12 m nhưng đỗ chắn ngang cắt sát gờ dải phân cách trái còn bánh trước phải hơi nhấc nhẹ. Đây là một trong số ít ảnh đạt tốt yêu cầu mật độ phương tiện của S-01 khi xuất hiện sedan màu xanh đen (`car #12`) bật đèn chạy ở làn ngược chiều bên trái và một xe con thứ hai (`car #7`) đỗ/chạy ngay phía sau hông xe buýt (lộ phần gầm, bánh xe và đèn gầm trắng dưới bụng xe buýt); tuy nhiên `person #3` vẫn là cùng nhân vật nữ bảo hộ đi ngang hoàn toàn phía trước xe buýt (`visibility = 1.000`).
+- Nhận xét nhãn: Nhãn của `bus #1` (`bbox = [265, 88, 554, 228]`, `visibility = 0.986`), `person #3` (`bbox = [500, 211, 38, 119]`, `visibility = 1.000`) và `car #12` (`bbox = [0, 233, 207, 71]`, `visibility = 0.935`, cắt nhẹ mũi xe ở biên trái khung hình) đều khít sát và chính xác. Riêng **`car #7` (`bbox = [428, 283, 82, 18]`, diện tích 1476 px², `visibility = 0.183`)** lộ dải bánh và cụm đèn gầm cao 18 px dưới bụng xe buýt: khác với khe 5 px vô nghĩa ở ảnh 05, phần gầm này vẫn nhận diện được bằng mắt thường nên **có thể giữ lại kèm cờ `occluded` nếu huấn luyện chuyên biệt cho ca che khuất nặng (`min_visible >= 0.15`), nhưng nên lọc bỏ nếu dùng ngưỡng tiêu chuẩn `min_visible >= 0.25` hoặc `min_height >= 20 px`**. Cần loại thêm 10 actor `visibility = 0.0` (`8 car`, `2 person`) trong `objects.json`; không có vật thể nào thấy mà thiếu nhãn.
+- Cần cải thiện kịch bản: Dịch xe buýt sang phải khoảng `1.5–2 m` và xoay góc đỗ xiên cặp lề thay vì chắn ngang sát dải phân cách giữa đường, nhờ đó `car #7` phía sau cũng lộ ra `30%–50%` thân xe giúp nhãn che khuất giàu đặc trưng hơn chỉ lộ gầm 18 px; bổ sung một người đi bộ thứ hai đang lấp ló bước ra từ sườn phải xe buýt (`visibility ~ 0.4–0.6`) và tăng `precipitation` lên `70`, `precipitation_deposits` lên `80` để tạo hiệu ứng đêm mưa rõ rệt.
 
 ## 08. 40394169.png
 
@@ -78,9 +78,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 40394169.png](../labels_carla/overlay/40394169.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: **Toàn bộ khung cảnh nằm bên trong hầm chui đô thị (tunnel) của Town03**, tường gạch thẻ trắng và trần bê tông phản xạ chói lóa đèn hầm cùng đèn pha xe buýt làm ảnh rất sáng (`mean_rgb = 98.2`), hoàn toàn không thể thấy bầu trời chập tối `-8°`, mây hay hạt mưa theo kịch bản S-01. Ngược đời hơn, dù nằm sâu dưới mái hầm bê tông kín mít, mặt đường nhựa dưới chân lại ướt loáng và in bóng phản chiếu sọc xanh-trắng của xe buýt rõ nhất từ đầu lô tới giờ (do CARLA áp vật liệu đường ướt toàn cục không phân biệt trong/ngoài hầm). Xe buýt `bus #1` cách xe khoảng 10 m và bị **kẹt cứng vuông góc `90°` giữa trụ bê tông lớn bên trái và tường hầm bên phải** — một tư thế bất khả thi về hình học vì xe buýt dài gần bằng chiều rộng lòng hầm nên ngoài đời không thể tự xoay ngang như vậy. Nhân vật `person #3` (vẫn cùng model nữ) bước từ phía trụ hầm sang phải trước bánh sau xe buýt (`visibility = 1.000`), còn phía sau đuôi xe buýt có một xe con (`car #2`) hắt ánh đèn hậu đỏ lên trụ bê tông nhưng bị che tới 96.9%.
+- Nhận xét nhãn: `bus #1` (`bbox = [190, 68, 606, 260]`, `visibility = 0.986`) và `person #3` (`bbox = [272, 208, 49, 138]`, `visibility = 1.000`) có box và mask rất chuẩn, không gán nhầm ảnh phản chiếu của thân xe buýt dưới vũng nước mặt đường vào mask vật thể. Ngược lại, **`car #2` (`bbox = [240, 286, 38, 9]`, diện tích 342 px², 185 pixel thực, `visibility = 0.031`) chỉ là một mảnh tối cao 9 px kẹp dưới cản sau xe buýt cạnh chân người đi bộ**, không thể nhận diện bằng mắt thường nên **bắt buộc phải lọc bỏ** (`min_visible >= 0.10`, kích thước tối thiểu `20×20 px`) cùng 18 bản ghi `visibility = 0.0` (`13 car`, `5 person`) trong `objects.json`. Không có vật thể nào thấy được mà thiếu nhãn.
+- Cần cải thiện kịch bản: Loại các waypoint bên trong hầm chui khỏi danh sách vị trí sinh kịch bản S-01 "đêm mưa ngoài trời" (hoặc nếu giữ bối cảnh hầm thì phải đặt xe buýt dừng dọc theo làn hầm với góc lệch `yaw` chỉ `5°–10°` và tắt hiệu ứng đọng nước mưa trong lòng hầm); đặt người đi bộ bước khuất một nửa từ sau trụ bê tông hầm hoặc từ đầu xe buýt dừng dọc làn (`visibility ~ 0.3–0.6`), đồng thời dịch xe con phía sau sang làn kế bên để lộ diện hợp lý.
 
 ## 09. 4cdef839.png
 
@@ -88,9 +88,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 4cdef839.png](../labels_carla/overlay/4cdef839.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Đây là ảnh có độ sáng trung bình cao nhất trong 10 ảnh đầu (`mean_rgb = 100.3`): dù bầu trời phía trên màu xám tối, cụm tòa nhà ốp gạch trắng gắn nhiều cục nóng điều hòa bên phải, vỉa hè và lòng đường đều sáng rực như chiều muộn, làm mất hẳn độ tối và độ tương phản thấp đặc trưng của đêm mưa. Mặt đường chỉ có một mảng bóng sáng nhỏ phía sau bánh sau xe buýt và vài vệt mưa mờ bên trái, phần lớn mặt nhựa phía trước và vỉa hè phải trông khô ráo. Xe buýt `bus #1` chắn ngang cách xe khoảng 9–10 m với đầu xe đâm sát vào vỉa hè bên phải khiến **bánh trước phải hơi lơ lửng/chạm mép bậc thềm cao**; qua dãy cửa kính xe buýt nhìn xuyên thấy rõ toàn bộ cửa sổ và điều hòa của tòa nhà phía sau. Nhân vật `person #3` (lặp lại lần thứ 9 liên tiếp cùng một model nữ đồ bảo hộ) bước từ trái sang phải cắt qua vạch biên trắng ngay trước hông phải xe buýt (`visibility = 1.000`), trong khi mật độ giao thông quá thưa thớt (cả map chỉ sinh 8 actor và không có xe con nào xuất hiện trong ảnh).
+- Nhận xét nhãn: Khung bao và mask phân vùng của `bus #1` (`bbox = [107, 52, 614, 275]`, `visibility = 0.988`) cùng `person #3` (`bbox = [506, 209, 43, 133]`, `visibility = 1.000`) ôm khít biên vật thể, xử lý tốt phần giao cắt giữa người đi bộ và thân xe. Lưu ý toàn bộ ô kính trong suốt nhìn rõ tường nhà trắng phía sau vẫn được gán kín cho lớp `bus` (đúng quy ước gán nhãn nguyên khối, nên giữ lại nhưng cần đa dạng góc nhìn để mô hình không học nhầm chi tiết tòa nhà xuyên kính). Không có box mảnh nhỏ bị che nặng cần lọc, chỉ cần bỏ 6 actor ẩn (`visibility = 0.0`, gồm `2 car` và `4 person`) trong `objects.json`; không có đối tượng mục tiêu nào thiếu nhãn.
+- Cần cải thiện kịch bản: Hạ góc mặt trời xuống `-12°` đến `-15°` hoặc giảm cường độ đèn môi trường/phơi sáng camera để tránh tường trắng và mặt đường quá sáng rực như ban chiều, đồng thời tăng `precipitation = 70+` và `precipitation_deposits = 80`; xoay xe buýt đỗ song song sát vỉa hè tòa nhà trắng đúng tư thế dừng đón trả khách và cho người đi bộ băng ra từ vỉa hè phải qua đầu xe buýt (`visibility ~ 0.35–0.65`), kèm bổ sung 2–3 xe con lưu thông ở làn đối diện phía xa bên trái.
 
 ## 10. 506e3c94.png
 
@@ -98,9 +98,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 506e3c94.png](../labels_carla/overlay/506e3c94.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Ảnh có độ tối sâu nhất trong 10 frame đầu (`mean_rgb = 68.0`), bầu trời xám đen và hàng cây ven đường khu dân cư ngoại ô chìm trong bóng tối rất hợp thời điểm chập tối `-8°`. Tuy nhiên, **mặt đường nhựa ôm cua phía trước lại hoàn toàn khô khốc, lộ rõ các vệt ghép lưới đa giác (polygon/texture seams hình tam giác sáng-tối ở góc dưới trái) mà không hề có độ bóng ướt hay bất kỳ vệt mưa nào**, trái ngược hoàn toàn với yêu cầu đêm mưa (`rain = 42`) của S-01. Xe buýt `bus #1` cách xe khoảng 10 m, chắn ngang giữa khúc cua và phạm **lỗi đặt vị trí phi thực tế khi toàn bộ đầu xe và bánh trước bên phải lao thẳng lên bãi cỏ xanh ven đường** (đèn pha rọi dài trên thảm cỏ, rìa dưới bánh trước bị cỏ che nhẹ). Nhân vật `person #3` (trọn 10/10 ảnh đều dùng đúng một model nhân vật duy nhất) đi bộ từ phải sang trái trước bánh sau xe buýt (`visibility = 1.000`), và mật độ giao thông sụt giảm nghiêm trọng khi toàn cảnh chỉ spawn vỏn vẹn 5 actor, đường phố vắng tanh không có bất kỳ xe con nào.
+- Nhận xét nhãn: Nhãn 2D box và instance mask của `bus #1` (`bbox = [122, 67, 604, 255]`, `visibility = 0.980`) cùng `person #3` (`bbox = [318, 210, 45, 129]`, `visibility = 1.000`) đều bám sát phần hiển thị thực tế (bao gồm cả việc cắt nhẹ mép dưới lốp trước do thảm cỏ/gờ vỉa che và trừ phần diện tích người đi bộ đè lên thân xe). Không có vật thể nhỏ bị che nặng trên ảnh, chỉ cần lọc 3 bản ghi `visibility = 0.0` (`1 car`, `2 person`) khỏi `objects.json`, và không phát hiện đối tượng khả kiến nào bị thiếu nhãn.
+- Cần cải thiện kịch bản: Căn góc `yaw` và vị trí xe buýt bám dọc theo tiếp tuyến làn đường cong (`waypoint.transform`) để xe không cắt ngang khúc cua và lao đầu lên bãi cỏ nhà dân; bật đồng bộ `precipitation = 75–85`, `precipitation_deposits = 80` và `wetness = 90` để tạo mặt nhựa ướt phản chiếu (vừa đúng kịch bản mưa đêm vừa che được lỗi vân lưới đa giác khô cứng trên mặt đường cong); kiểm tra lại cơ chế retry khi `SpawnActor` thất bại để duy trì đủ 20–40 phương tiện và đa dạng hóa model/quỹ đạo người đi bộ khuất sau đầu xe buýt.
 
 ## 11. 5b7d2bfe.png
 
@@ -108,9 +108,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 5b7d2bfe.png](../labels_carla/overlay/5b7d2bfe.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bầu trời xám tím sẫm và hai cột đèn đường đã bật sáng khá khớp thời điểm chập tối (`sun_altitude_angle = -8°`), nhưng vùng mặt đường tiền cảnh vẫn sáng rõ (`mean_rgb = 85.3`) do đèn pha xe gắn camera chiếu thẳng và lộ rõ lỗi đồ họa lặp vân ô vuông dạng bàn cờ (road texture tiling). Không thấy hạt mưa rơi trong không trung hay vũng nước phản chiếu dù kịch bản S-01 yêu cầu `rain = 42`, `fog = 12`. Trên đoạn đường đôi cạnh tường gạch đỏ, thảm cỏ và cây lá vàng bên phải của Town03, xe buýt Mitsubishi Fuso Rosa trắng sọc xanh - đen quay ngang vuông góc chắn gần kín hai làn đường ở cự ly khoảng 11–12 m (tư thế đỗ chắn ngang đường phi thực tế); người đi bộ chính mặc bộ đồ bảo hộ màu kaki nâu bước từ phải sang trái ngay phía trước thân xe nên lộ toàn bộ cơ thể, chưa tạo được tình huống bị xe buýt che khuất tầm nhìn, đồng thời cảnh quá vắng (cả bản đồ chỉ có 3 actor, hoàn toàn thiếu xe con phía trước theo S-01, chỉ thoáng thấy vệt sáng mờ dưới gầm đầu xe buýt).
+- Nhận xét nhãn: Hai đối tượng nhìn thấy đều có bounding box và instance mask rất sát biên: `bus` (`id=1`, `bbox=[157, 78, 544, 239]`, `visibility=0.989`) bao trọn cả cụm gương chiếu hậu vươn ra bên phải (phần hụt ~1,1% đúng bằng diện tích người đi bộ che ngang sườn xe), còn `person` (`id=3`, `bbox=[479, 212, 38, 115]`, `visibility=1.000`) ôm khít từ đỉnh đầu tới mũi giày — cả hai đều kích thước lớn, rõ nét nên giữ lại toàn bộ. Có 1 `car` bị thân xe buýt che khuất hoàn toàn (`visibility=0.0`) đã được gán `bbox_xywh = null` chính xác; không có đối tượng nào nhìn thấy trên ảnh RGB bị thiếu nhãn.
+- Cần cải thiện kịch bản: Xoay góc `yaw` của xe buýt đỗ song song sát lề cỏ bên phải hoặc chỉ chếch nhẹ `15°–25°` thay vì nằm ngang 90° giữa đường, đồng thời dịch pha di chuyển để `person` bước lấp ló từ phía sau đầu/đuôi xe buýt ra (`visibility` khoảng `0.35–0.65`); tăng `precipitation` lên `65–80` kết hợp `precipitation_deposits = 65` và `wetness = 80` để tạo hạt mưa rơi thật và xóa vân ô vuông khô ráo trên mặt nhựa; spawn bổ sung `1–2` xe con trong tầm nhìn trực tiếp (`15–30 m`) cùng các mẫu người đi bộ đa dạng trang phục.
 
 ## 12. 6274601d.png
 
@@ -118,9 +118,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 6274601d.png](../labels_carla/overlay/6274601d.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Khung cảnh cạnh tòa chung cư màu kem có dãy cửa cuốn gara bên phải sáng trưng bất thường (`mean_rgb = 100.1`), mặt đường xám phẳng khô ráo gần như không có phản xạ nước và hầu như không thấy mưa rơi hay sương mù (chỉ lờ mờ vài vệt sọc cực mảnh bên phải), lệch xa chất liệu "đêm mưa" của S-01. Xe buýt Fuso Rosa đặt quá gần camera (khoảng 8–9 m, chiếm ngang `680 px`) chắn ngang ba làn đường có vạch vàng đôi bên trái và gặp lỗi vật lý nghiêm trọng: bánh trước bên phải bị lún xuyên xuống dưới mặt nhựa đường khoảng 10–15% chiều cao lốp (ground clipping). Người đi bộ mặc bộ đồ kaki nâu quen thuộc đang bước sang trái qua vạch vàng đôi ngay trước bánh sau xe buýt (`visibility = 1.000`); dù file nhãn ghi nhận tổng cộng 36 actor trong bản đồ, toàn bộ 21 `car` và 13 `person` khác đều nằm khuất sau các tòa nhà (`visibility = 0.0`) khiến lòng đường trước mặt hoàn toàn trống rỗng, thiếu xe con phía trước.
+- Nhận xét nhãn: Nhãn `bus` (`id=1`, `bbox=[46, 32, 680, 302]`, `visibility=0.978`) và `person` (`id=3`, `bbox=[242, 204, 52, 146]`, `visibility=1.000`) đều bám sát phần diện tích hiển thị và cần giữ lại; đáng chú ý ở bánh trước xe buýt, cạnh dưới của mask vàng bị cắt ngang phẳng lì đúng theo vết lún xuyên mặt đường của mô phỏng (làm hụt một khe nhỏ so với cạnh đáy bbox tính theo bánh sau). Toàn bộ 34 actor bị che khuất hoàn toàn (`visibility=0.0`) đều để `bbox_xywh = null` hợp lệ và không bỏ sót vật thể nào trong khung hình.
+- Cần cải thiện kịch bản: Hiệu chỉnh tọa độ `Z` lúc spawn xe buýt theo cao độ mặt đường chuẩn (hoặc cho mô phỏng chạy ổn định vật lý `0.5–1.0s` trước khi ghi hình) để triệt tiêu lỗi bánh trước lún xuống mặt đường, đồng thời lùi cự ly xe buýt về đúng khoảng `10–12 m` như S-01; giảm ánh sáng môi trường kết hợp tăng `wetness = 80`, `precipitation = 70` để tạo mặt đường đêm mưa bóng ướt; gom bán kính spawn của một phần trong số 21 `car` và 13 `person` vào đúng trục đường trước camera thay vì rải ngẫu nhiên ở các nhánh đường khuất.
 
 ## 13. 659549ba.png
 
@@ -128,9 +128,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 659549ba.png](../labels_carla/overlay/659549ba.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Độ tối khung hình (`mean_rgb = 72.4`), màn sương mù dày làm nhòe dãy nhà mái nhọn bên trái và quầng sáng halo quanh cột đèn đường đôi phía sau đuôi xe buýt thể hiện khá đúng bầu không khí chập tối nhiều sương của S-01, mặt đường dưới gầm xe cũng có vệt loang phản chiếu ánh đèn nhưng vẫn thiếu hạt mưa rơi rõ rệt. Tuy nhiên, bố cục giao thông lại cực kỳ vô lý: trên đoạn đường có vạch mũi tên rẽ trái cạnh bức tường chắn bê tông ốp gạch cao dựng đứng bên phải (lối dẫn xuống hầm Town03), chiếc xe buýt quay ngang 90° và cắm sát rạt đầu xe vào thẳng mặt tường chắn bê tông khiến đèn pha hắt một vùng chói trắng gắt ngay trên vách tường như đang xảy ra tai nạn đâm tường. Người đi bộ mặc bộ kaki nâu đi ngang phía trước sườn xe (`visibility = 1.000`), trong khi phía sau đuôi xe buýt bên trái có một xe con tối màu đang tiến tới bị che khuất phần lớn và một xe khác bị che gần kín chỉ lọt ánh sáng mờ dưới gầm.
+- Nhận xét nhãn: Frame có 4 đối tượng hiển thị trên tổng số 28 actor (24 actor `visibility=0.0` có `bbox=null`): `bus` (`id=1`, `bbox=[242, 94, 533, 216]`, `visibility=0.989`) và `person` (`id=3`, `bbox=[513, 221, 36, 113]`, `visibility=1.000`) có mask và box rất khít, giữ nguyên. Với hai xe con bị xe buýt che khuất: `car` `id=2` (`bbox=[256, 284, 80, 6]`, diện tích `480 px²`, chỉ có `144` pixel nhìn thấy, `visibility=0.028`) thực chất chỉ là một dải khe hẹp cao `6 px` dưới gầm đuôi xe buýt mà mắt thường không thể phân biệt được hình thù ô tô nên **cần lọc bỏ** để tránh nhiễu huấn luyện; ngược lại, `car` `id=17` (`bbox=[222, 235, 23, 29]`, `visibility=0.265`) ló rõ phần đầu xe và cụm đèn pha bên trái đuôi xe buýt, vượt ngưỡng `20×20 px` nên **nên giữ lại** (gắn cờ `occluded`) làm mẫu học phát hiện xe ló ra từ điểm mù. Không có vật thể nào bị thiếu nhãn.
+- Cần cải thiện kịch bản: Bổ sung ràng buộc kiểm tra khoảng trống phía trước mũi xe buýt (raycast cách tường chắn tối thiểu `3 m`) và xoay xe buýt theo hướng làn đường thay vì cắm vuông góc vào vách tường bê tông; thêm bước hậu xử lý lọc tự động các nhãn mảnh vụn bằng ngưỡng `min_visibility >= 0.10` và `min_height >= 15 px` (để loại các ca như `car #2`); giữ tình huống xe con ló ra sau xe buýt như `car #17` nhưng thêm một người đi bộ thứ hai khác trang phục lấp ló cạnh mép xe.
 
 ## 14. 6b3f55f3.png
 
@@ -138,9 +138,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 6b3f55f3.png](../labels_carla/overlay/6b3f55f3.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Ảnh chụp ngay ngã ba chân dốc cạnh bức tường chắn bê tông ốp gạch xám có rào kẽm gai bên phải (trùng khu vực lân cận với ảnh 13, cho thấy nền cảnh bị lặp lại), độ sáng chập tối dịu (`mean_rgb = 72.3`) kèm đèn rọi trên đỉnh tường và sương mù nhẹ bao phủ hàng cây bách phía sau khá hợp thời điểm `sun = -8°`, nhưng chỉ có vài vũng nước sẫm nhỏ dưới gầm xe buýt còn mặt đường tiền cảnh vẫn khô nhẵn và thiếu vệt mưa rơi (`rain = 42`). Điểm tích cực là khung hình xuất hiện đầy đủ cả 3 lớp mục tiêu của S-01: xe buýt Fuso Rosa ở cự ly khoảng 10 m, người đi bộ mặc đồ kaki nâu bước sang trái trước thân xe và một chiếc coupe màu đỏ sẫm đang chạy ở nhánh đường bên phải mũi xe buýt. Dù vậy, xe buýt vẫn đỗ chắn ngang vuông góc làn chính phi thực tế và bàn chân của người đi bộ có hiện tượng hơi lơ lửng cách mặt nhựa đường vài pixel kèm khe bóng tách rời (floating walker artifact).
+- Nhận xét nhãn: Cả 3 đối tượng nhìn thấy gồm `bus` (`id=1`, `bbox=[130, 66, 615, 263]`, `visibility=0.987`), `person` (`id=3`, `bbox=[354, 208, 48, 140]`, `visibility=1.000`) và `car` (`id=14`, `bbox=[779, 227, 181, 59]`, `visibility=0.968`, cắt nhẹ phần mũi xe sát rìa phải ảnh `x+w=960`) đều có bounding box và segmentation mask ôm rất sát biên, kích thước rõ ràng nên giữ lại cả 3. Có 30 actor khác (`20 car`, `10 person`) bị tường chắn và địa hình che khuất hoàn toàn (`visibility=0.0`, `bbox=null`); không có đối tượng nhìn thấy nào bị bỏ sót nhãn.
+- Cần cải thiện kịch bản: Kích hoạt cơ chế ép sát mặt đất (`snap_to_ground` / chuẩn hóa collider mặt đường cho `Walker`) để khắc phục lỗi bàn chân người đi bộ lơ lửng; giữ mật độ có xe con lưu thông (`car #14`) tốt như frame này nhưng điều chỉnh xe buýt đỗ chéo hợp lý theo làn rẽ phải, dịch thời điểm chụp để người đi bộ vừa bước ló ra từ mũi xe buýt (tạo che khuất một phần `visibility ~ 0.4–0.7`) và tăng cường độ mưa `precipitation = 65–75` kèm luân phiên sang khu vực khác của Town03 để giảm lặp nền tường chắn.
 
 ## 15. 72f550e0.png
 
@@ -148,9 +148,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 72f550e0.png](../labels_carla/overlay/72f550e0.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Tiếp tục lặp lại chính đoạn đường sát tường chắn bê tông ốp gạch bên phải và tường rào nâu đỏ bên trái giống ảnh 13–14; bầu trời xám mù có sương nhưng tổng thể ảnh khá sáng (`mean_rgb = 85.5`) và không thấy hạt mưa rơi trong không khí, dù mặt nhựa dưới gầm xe và chân tường phải đã có mảng ướt phản sáng rõ hơn. Frame này bộc lộ hai lỗi mô phỏng nặng: thứ nhất, xe buýt đỗ chắn ngang đường lùi quá sâu sang trái khiến **bánh sau bị cắt lún xuyên vào bậc bê tông của dải phân cách/vỉa hè cao** (curb clipping mất khoảng 15–20% phần dưới lốp sau); thứ hai, tổng số actor sinh ra trong scene lên tới `43` đối tượng (`1 bus`, `30 car`, `12 person`) nhưng có tới `41` actor bị khuất hoàn toàn (`visibility = 0.0`), gây nghịch lý là mô phỏng gánh nhiều thực thể nhưng khung hình thực tế vẫn vắng tanh chỉ có 1 xe buýt và 1 người đi bộ (vẫn cùng nhân vật nữ mặc bộ kaki nâu bước ngang trước bánh trước xe buýt với `visibility = 0.999`), thiếu xe con phía trước theo S-01.
+- Nhận xét nhãn: Nhãn `bus` (`id=1`, `bbox=[175, 86, 564, 230]`, `visibility=0.981`) có mask vàng cắt phẳng phần đáy bánh sau đúng theo ranh giới bậc thềm bê tông che khuất (còn một mẩu cực nhỏ vè chắn bùn đen sau bánh sau sẫm màu sát mép mask nhưng không ảnh hưởng đáng kể), và `person` (`id=3`, `bbox=[650, 211, 38, 122]`, `visibility=0.999`) có box, mask đỏ bám khít toàn thân — giữ cả hai nhãn. Toàn bộ 41 actor khuất tầm nhìn (`30 car`, `11 person`) đã ẩn `bbox=null` đúng quy cách; không thiếu nhãn đối tượng nào trên ảnh.
+- Cần cải thiện kịch bản: Kiểm tra va chạm hình học khi đặt xe buýt để toàn bộ thân và bánh xe nằm gọn trong làn `Driving` (tuyệt đối không chồng lấn lên dải phân cách hay vỉa hè cao gây lún bánh); giới hạn tổng số actor đúng trần kịch bản nhưng ưu tiên spawn `2–4` xe trong tầm nhìn camera thay vì spawn 41 actor vô hình ở xa; đồng thời đổi quỹ đạo cho `person` bước từ **phía sau** đầu xe buýt ra thay vì đi cắt mặt phía trước bánh xe để tạo bài toán che khuất thực chất.
 
 ## 16. 8a6f0943.png
 
@@ -158,9 +158,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 8a6f0943.png](../labels_carla/overlay/8a6f0943.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bối cảnh khu dân cư có nhà tường kem bậc tam cấp bên trái, ghế gỗ công viên, thùng rác và hàng rào cây bụi bên phải (phía sau kính xe buýt thấp thoáng gầm cầu sắt vàng); bầu trời đen sẫm nhưng mặt đường, vỉa hè và đặc biệt là hàng cây bụi xanh vàng bên phải lại sáng rực thiếu bóng đổ tự nhiên ban đêm (`mean_rgb = 93.3`), chỉ có vài đốm phản sáng nhỏ dưới gầm xe buýt còn mặt đường hai bên khô ráo, không thấy mưa rơi hay sương mù (`rain = 42`, `fog = 12`). Điểm mới tích cực là xuất hiện thêm người đi bộ thứ hai (`id=7`, phụ nữ mặc áo hai dây xanh lá, quần đen) đứng trên vỉa hè bên phải giúp tăng đa dạng nhân vật ngoài nhân vật bộ kaki nâu (`id=3`) đang bước từ vỉa hè xuống lòng đường trước bánh trước xe buýt. Tuy nhiên, `person #7` đứng đơ cứng nhìn thẳng như ma-nơ-canh (stiff idle pose) ngay trước đầu xe thay vì khuất sau xe buýt, xe buýt vẫn đỗ chắn vuông góc hết hai làn đường và hoàn toàn thiếu xe con lưu thông (`2 car` trong scene đều `visibility = 0.0`).
+- Nhận xét nhãn: Cả 3 đối tượng hiển thị gồm `bus` (`id=1`, `bbox=[142, 61, 629, 271]`, `visibility=0.978`), `person` băng qua đường (`id=3`, `bbox=[604, 207, 48, 145]`, `visibility=0.999`) và `person` trên vỉa hè (`id=7`, `bbox=[759, 187, 53, 187]`, `visibility=1.000`) đều có mask phân vùng và 2D box rất chính xác, kích thước lớn (cạnh phải bbox `bus #1` mở rộng theo gương chiếu hậu nên hơi giao nhẹ với góc trên trái bbox `person #7` nhưng mask tách biệt hoàn toàn) — giữ lại cả 3 nhãn. Các vật thể tĩnh trên vỉa hè (ghế băng, thùng rác) không bị gán nhầm; 4 actor khuất (`2 car`, `2 person`) có `bbox=null` chuẩn xác.
+- Cần cải thiện kịch bản: Gán hoạt ảnh đi bộ tự nhiên (hoặc tư thế cầm ô/chờ sang đường) cho `person #7` và dời vị trí nhân vật này lùi ra phía sau đầu xe buýt để tạo đúng ca "người khuất sau xe buýt" (`visibility ~ 0.25–0.55`) như yêu cầu S-01; giảm độ sáng ambient chiếu lên cây cối ban đêm, tăng `precipitation >= 65` và `wetness >= 75` cho đường ướt đều, đồng thời xoay xe buýt đỗ dọc sát vỉa hè phải và thêm ít nhất 1 xe con ở làn bên trái.
 
 ## 17. 8ebd5b5d.png
 
@@ -168,9 +168,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 8ebd5b5d.png](../labels_carla/overlay/8ebd5b5d.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bầu trời xám tím sẫm lúc chập tối cạnh tường gạch đỏ bên phải và gầm cầu cạn đỏ nâu phía xa bên trái (khá giống vùng lân cận ảnh 11), nhưng mặt đường nhựa tiền cảnh vẫn sáng (`mean_rgb = 86.3`), khô ráo không thấy hạt mưa rơi và lộ rất rõ các ô vuông ghép texture mặt đường dạng bàn cờ (checkerboard tiling artifact) kém chân thực. Toàn bộ kịch bản rơi vào trạng thái vắng vẻ cực đoan khi cả bản đồ chỉ có vỏn vẹn `3` actor (`1 bus`, `1 person` và `1 car` ẩn `visibility = 0.0`), thiếu hẳn xe con phía trước lẫn dòng giao thông tự do theo S-01. Xe buýt Fuso Rosa đứng khá gần camera (`656×298 px`, cách khoảng 9 m) chắn chéo ngang qua cả vạch vàng đôi lẫn làn trắng bên phải, còn người đi bộ (lại lặp lại đúng model nữ mặc đồ kaki nâu) đi sang trái ngay trước bánh sau xe buýt nên không hề bị che khuất (`visibility = 1.000`).
+- Nhận xét nhãn: Nhãn `bus` (`id=1`, `bbox=[139, 39, 656, 298]`, `visibility=0.984`) bao khít toàn bộ thân xe, bánh phụ phía xa dưới gầm và gương chiếu hậu phải; nhãn `person` (`id=3`, `bbox=[278, 206, 53, 148]`, `visibility=1.000`) ôm sát hình dáng người đang bước — cả hai đều sạch, rõ nét và nên giữ lại toàn bộ (trên ảnh overlay dòng chữ `person #3 vis=1.00` đè lên chữ `CARLA` nhưng không ảnh hưởng tới dữ liệu JSON/mask). Actor `car` duy nhất bị che hoàn toàn (`visibility=0.0`) đã gán `bbox=null`; không sót vật thể nào trong ảnh.
+- Cần cải thiện kịch bản: Tăng số lượng phương tiện và người đi bộ thực tế quanh giao lộ (tối thiểu `10–15` xe và `5–8` người đi bộ với quần áo sáng/tối khác nhau, đảm bảo ít nhất `1–2` xe con lọt vào khung hình thay vì chỉ có 3 actor toàn map); nâng `precipitation_deposits` lên `70–85` và `precipitation = 65` để lớp nước mưa phủ mờ lỗi ghép ô vuông trên mặt nhựa đường, đồng thời đặt xe buýt đỗ theo chiều làn đường và cho người đi bộ băng ra từ phía sau đuôi xe.
 
 ## 18. 96ed17c4.png
 
@@ -178,9 +178,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 96ed17c4.png](../labels_carla/overlay/96ed17c4.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Trên đoạn đường hai làn cùng chiều có mũi tên rẽ phải cạnh hàng rào gỗ trắng và tán cây xanh bên phải, dù bầu trời tối và đèn đường giữa nóc xe buýt đã bật nhưng toàn cảnh mặt đường, vỉa hè trái và cây lá vẫn quá sáng (`mean_rgb = 94.2`), chỉ có một đốm sáng tròn phản chiếu trên mặt nhựa giữa tiền cảnh còn lại không hề thấy tia mưa hay sương mù như thông số `rain = 42`, `fog = 12`. Điểm bất hợp lý lớn nhất là xe buýt đứng quá sát camera (khoảng 8 m, bề ngang choán tới `726/960 px`) và xoay ngang 90° bịt kín mít từ mép vỉa hè trái sang sát mép vỉa hè phải như một bức tường chắn ngang đường một chiều. Chính vì xe buýt quá to và quá gần nên dù mô phỏng có 28 actor, toàn bộ 14 `car` và 12 `person` khác đều bị chắn tầm nhìn hoàn toàn (`visibility = 0.0`), chỉ còn lại duy nhất nhân vật bộ kaki nâu lặp lại đi ngang chính giữa trước gầm xe (`visibility = 1.000`).
+- Nhận xét nhãn: Cả `bus` (`id=1`, `bbox=[102, 46, 726, 292]`, `visibility=0.986`, bao gồm cả cần gương chiếu hậu vươn trên hàng rào gỗ trắng) và `person` (`id=3`, `bbox=[530, 205, 52, 163]`, `visibility=1.000`) đều có bounding box và mask chuẩn xác đến từng chi tiết, kích thước lớn nên giữ lại. Toàn bộ 26 actor bị khuất phía sau xe buýt và công trình (`visibility=0.0`) đã được đặt `bbox_xywh = null` đúng quy định; không có vật thể nào nhìn thấy mà thiếu nhãn.
+- Cần cải thiện kịch bản: Đẩy khoảng cách đặt xe buýt ra xa hơn về đúng chuẩn `10–13 m` và xoay thân xe dọc theo làn phải (nơi có mũi tên rẽ phải) thay vì chắn ngang bịt kín cả hai làn đường ở cự ly 8 m, nhờ đó mở khoảng trống thị giác để các xe con phía trước trong nhóm 14 `car` xuất hiện vào khung hình; thay đổi blueprint ngoại hình người đi bộ, thêm ca người đi bộ bị sườn xe buýt che khuất một phần và tăng độ tối/mưa ướt ban đêm.
 
 ## 19. 9aa52ae6.png
 
@@ -188,9 +188,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 9aa52ae6.png](../labels_carla/overlay/9aa52ae6.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bối cảnh ngã tư lớn của Town03 có hai tòa nhà gạch đỏ lên đèn cửa sổ vàng ấm và các trụ đèn tín hiệu giao thông đang bật đỏ hai bên mang lại ánh sáng chập tối chân thực nhất nhóm (`mean_rgb = 71.1`), đồng thời mặt nhựa quanh vạch dừng trắng và góc phải dưới có các mảng vũng nước loang bóng phản chiếu ánh đèn gầm xe khá sát chất đường ướt sau mưa (dù vẫn thiếu các vệt hạt mưa rơi trực tiếp trong không khí và sương mù nhẹ). Việc xe buýt Fuso Rosa nằm ngang ở cự ly khoảng 11 m giữa lòng ngã tư trông tự nhiên hơn các đoạn đường hẹp (như xe đang cắt ngang giao lộ), nhưng ngã tư rộng lại hoàn toàn vắng bóng ô tô khác trên làn đường (cả 4 `car` trong scene đều `visibility = 0.0`, chỉ thấy ánh đèn hắt dưới gầm xe buýt) và người đi bộ (vẫn cùng nhân vật nữ bộ kaki nâu) lại băng qua ngay trên vạch dừng phía trước xe buýt (`visibility = 1.000`) thay vì bị xe buýt che khuất.
+- Nhận xét nhãn: Hai đối tượng hiển thị là `bus` (`id=1`, `bbox=[215, 80, 582, 237]`, `visibility=0.988`) và `person` (`id=3`, `bbox=[501, 210, 27, 126]`, `visibility=1.000`) có mask và box rất khít; lưu ý bề rộng bbox của `person #3` hẹp (`27 px`) không phải lỗi cắt hụt nhãn mà do nhân vật nhìn nghiêng đúng vào nhịp chụm hai chân thẳng hàng — giữ lại cả hai nhãn. Bốn xe con bị khuất hoàn toàn sau thân xe buýt (`visibility=0.0`) đã gán `bbox=null` chính xác; các đèn giao thông và cửa sổ sáng xuyên qua kính xe buýt không gây nhận diện nhầm, không thiếu nhãn nào.
+- Cần cải thiện kịch bản: Phát huy bối cảnh ngã tư đèn đỏ và mặt đường đọng nước rất tốt của frame này nhưng bố trí thêm `1–2` xe con dừng chờ đèn đỏ ở làn bên cạnh hoặc ló đầu phía sau đuôi xe buýt để đáp ứng yêu cầu xe phụ của S-01; tăng `precipitation` lên `60–75` để thấy rõ hạt mưa dưới ánh đèn giao thông và cho thêm người đi bộ (mặc đồ tối màu/áo mưa) bước ra từ phía sau mũi xe buýt để tạo ca che khuất nguy hiểm (`visibility ~ 0.3–0.6`).
 
 ## 20. a126bc19.png
 
@@ -198,9 +198,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn a126bc19.png](../labels_carla/overlay/a126bc19.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Cảnh chụp dưới gầm tuyến đường sắt trên cao (kết cấu dầm thép vàng nâu chạy trên đỉnh ảnh, bên trái là chung cư, bên phải là nhà tường gạch đỏ), độ sáng tổng thể khá cao (`mean_rgb = 88.2`) và mặt đường hoàn toàn khô ráo, lộ vân ghép ô vuông xám nhạt mà không có hạt mưa hay vũng nước nào ngay cả ở phần đường thoáng ngoài gầm cầu. Lỗi dàn dựng kịch bản thể hiện rất rõ ở tư thế xe buýt: xe quay ngang vuông góc chắn qua vạch vàng đôi và **đầu xe tiến sát rạt vào trụ cột bê tông tròn khổng lồ đỡ cầu cạn bên phải** (gương chiếu hậu phải chạm sát mặt cột, trong thực tế xe không thể di chuyển tiếp mà sẽ đâm thẳng vào trụ cầu), đồng thời bánh sau bên trái thiếu bóng đổ tiếp xúc nên trông hơi bồng bềnh. Người đi bộ xuất hiện trước bánh trước xe buýt (`visibility = 1.000`) tiếp tục là cùng một nhân vật nữ mặc bộ kaki nâu lặp lại suốt cả 10 ảnh (11–20), trong khi 9 `car` và 5 `person` còn lại đều bị khuất hoàn toàn (`visibility = 0.0`) khiến làn đường trước mặt trống trơn.
+- Nhận xét nhãn: Nhãn `bus` (`id=1`, `bbox=[150, 63, 594, 258]`, `visibility=0.986`) có mask vàng phân tách rất chính xác đường viền đầu xe và gương chiếu hậu phải khỏi bề mặt trụ cột bê tông xám ngay sát phía sau (không bị lem nhãn sang cột cầu), còn `person` (`id=3`, `bbox=[583, 209, 41, 128]`, `visibility=1.000`) ôm sát toàn thân người đi bộ — cả hai đều chất lượng tốt, giữ lại huấn luyện. Mười bốn actor khuất tầm nhìn (`9 car`, `5 person` với `visibility=0.0`) đều có `bbox=null` hợp lệ và không bỏ sót vật thể nào trong ảnh RGB.
+- Cần cải thiện kịch bản: Thêm kiểm tra khoảng cách an toàn tới vật cản tĩnh (`static.prop` / trụ cầu cạn tối thiểu `3–4 m`) hoặc xoay xe buýt chạy dọc theo làn đường dưới gầm cầu thay vì đâm ngang vào cột bê tông; tận dụng chính trụ cột cầu cạn lớn và đầu xe buýt để đặt người đi bộ (đổi sang nhiều mẫu nhân vật trẻ em/người lớn khác nhau) bước lấp ló từ sau cột cầu hoặc sau xe buýt ra (`visibility ~ 0.3–0.6`), đồng thời đưa `1–2` xe con vào làn ngược chiều bên trái và tăng độ ướt mặt đường ngoài vùng mái che cầu.
 
 ## 21. a3cc7d29.png
 
@@ -208,9 +208,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn a3cc7d29.png](../labels_carla/overlay/a3cc7d29.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bầu trời xám xanh sẫm đúng thời điểm chập tối (`sun_altitude_angle = -8°`), phía sau có cầu sắt đường tàu trên cao màu vàng gỉ sét vắt ngang, dãy nhà 2 tầng bên trái và cột đèn tín hiệu giao thông đang bật đỏ bên phải; tuy nhiên đèn đường/ánh sáng môi trường khá mạnh (`mean_rgb = 92.4`) khiến mặt nhựa đường chỉ hơi bóng mờ, hoàn toàn không thấy hạt mưa rơi hay vũng nước dù kịch bản yêu cầu `rain = 42` và `fog = 12`. Xe buýt Mitsubishi Fuso Rosa (`bus #1`) đỗ chắn ngang vuông góc qua vạch tim đường đôi màu vàng cách camera khoảng 10–11 m (`vis = 0.985`), tạo viền sáng quầng (bloom halo) giả tạo dọc nóc trắng và tắt toàn bộ đèn pha/đèn hậu. Người đi bộ chính (`person #3`) vẫn lặp lại cùng một model nhân vật mặc đồ bảo hộ màu nâu vàng, đang bước từ trái sang phải ngay trước bánh sau xe buýt; phía trái đuôi xe buýt có thêm một sedan màu xanh đen (`car #4`, `vis = 0.580`) bật đèn pha chiếu sáng mặt đường và bị đuôi xe buýt che khuất khoảng 42%. Khớp S-01 ở bố cục xe buýt chắn tầm nhìn, người đi bộ cắt ngang và có xe con phụ họa, nhưng chưa đạt hiệu ứng đêm mưa thực tế và tư thế xe buýt đỗ chắn ngang toàn bộ ngã tư rất phi vật lý.
+- Nhận xét nhãn: Box và instance mask của `bus #1` (`bbox = [161, 60, 687, 271]`, `vis = 0.985`), `person #3` (`bbox = [255, 206, 54, 154]`, `vis = 1.000`) và `car #4` (`bbox = [49, 234, 129, 77]`, `vis = 0.580`) bám sát phần nhìn thấy, bao trọn cả gương chiếu hậu phải của xe buýt; nên **giữ cả 3 nhãn này** (đặc biệt `car #4` là mẫu xe con bị che khuất một phần rất tốt). Ngược lại, `car #2` (`bbox = [307, 294, 6, 2]`, diện tích `12 px²`, chỉ lộ `9 px` với `vis = 0.001`) chỉ là một chấm mảnh sát gầm bánh sau xe buýt ngay sau chân người đi bộ, mắt thường không thể nhận diện là ô tô nên **bắt buộc phải lọc bỏ** để tránh nhiễu huấn luyện; ngoài ra có 1 xe `vis = 0` ẩn hoàn toàn và không có vật thể mục tiêu nào trên ảnh bị sót nhãn.
+- Cần cải thiện kịch bản: Bật hệ thống đèn ngoại thất/nội thất cho xe buýt (`VehicleLightState.Position | LowBeam`), tăng lượng mưa và độ ướt mặt đường (`precipitation = 65–75`, `precipitation_deposits = 60–80`, `wetness = 70`) để thấy rõ vệt mưa và phản xạ đèn pha, đồng thời áp ngưỡng hậu xử lý loại bỏ nhãn có `visibility < 0.05` hoặc kích thước cạnh `< 15 px`.
 
 ## 22. aa16401a.png
 
@@ -218,9 +218,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn aa16401a.png](../labels_carla/overlay/aa16401a.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Điểm sai lệch nghiêm trọng nhất so với kịch bản S-01 là điểm spawn rơi vào **bên trong hầm chui bê tông ngầm** của bản đồ Town03 (tường gạch men trắng bên phải, dãy đèn huỳnh quang âm trần và trụ bê tông chịu lực lớn ở tiền cảnh góc trái), khiến toàn bộ tham số bầu trời chập tối (`-8°`), mưa (`42`), mây (`66`) và sương mù (`12`) bị vô hiệu hóa hoàn toàn; mặt đường hầm khô ráo (`mean_rgb = 67.8`) và xuất hiện đốm sáng tròn bất thường dưới bánh trước xe buýt. Xe buýt Fuso Rosa (`bus #1`, `vis = 0.862`) bị xoay ngang chắn kín lòng hầm hẹp, phần đuôi xe bên trái bị trụ bê tông lớn ở tiền cảnh che khuất khoảng 14%, còn đầu xe sát sạt lề tường hầm bên phải trông như bị kẹt cứng phi thực tế. Người đi bộ (`person #3` — vẫn trùng lặp duy nhất model quần áo nâu vàng) bước từ trái sang phải ngay trước bánh trước xe buýt; hoàn toàn không thấy xe con nào trong hầm dù file nhãn ghi nhận tới 19 actor (`14 car`, `5 person`) đang ở trạng thái `vis = 0` phía ngoài hầm.
+- Nhận xét nhãn: Box và mask của `bus #1` (`bbox = [230, 74, 552, 249]`, `vis = 0.862`) cắt chuẩn xác theo mép nghiêng của trụ bê tông bên trái (chỉ bao phần thân xe thực sự lộ ra và gương chiếu hậu phải), còn `person #3` (`bbox = [574, 208, 44, 137]`, `vis = 1.000`) ôm khít cơ thể người đi bộ. Cả 2 đối tượng đều rõ nét, diện tích lớn nên **giữ lại** nếu muốn huấn luyện thêm bối cảnh hầm chui thiếu sáng, nhưng 19 actor `vis = 0` (`bbox = null`) cần loại khỏi tập annotation 2D; không có đối tượng nhìn thấy nào bị thiếu nhãn.
+- Cần cải thiện kịch bản: Bổ sung bộ lọc tọa độ waypoint khi chọn vị trí kịch bản để loại trừ các đoạn đường trong hầm/dưới gầm kín (kiểm tra raycast hướng thẳng lên trời không bị trần bê tông chắn để đảm bảo có mưa và bầu trời đêm), đồng thời chỉ cho phép xe buýt đỗ chéo góc nhỏ (`yaw = 15°–30°` tại điểm dừng rộng) thay vì xoay ngang `90°` trong lòng đường hẹp.
 
 ## 23. b5167bd2.png
 
@@ -228,9 +228,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn b5167bd2.png](../labels_carla/overlay/b5167bd2.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Đây là khung hình **sáng bất thường nhất** trong nhóm (`mean_rgb = 110.4`), ánh sáng trắng phẳng và rõ như ban ngày nhiều mây thay vì chập tối/đêm mưa (`sun = -8°`) như yêu cầu S-01; bối cảnh nằm ngay dưới gầm cầu sắt vàng giao với tòa nhà gạch đỏ cửa kính bên phải và hàng cây bụi kèm ghế gỗ công viên bên trái, không hề thấy tia mưa hay sương mù, chỉ có vệt phản chiếu rất nhạt ở làn trái. Nghiêm trọng hơn, ảnh mắc **lỗi xuyên thấu hình học (mesh clipping) rõ rệt**: do đường chỉ có 2 làn hẹp nhưng xe buýt (`bus #1`, `vis = 0.984`) bị ép đặt nằm ngang đường, phần đầu xe lao hẳn lên vỉa hè bên phải và **nửa dưới lốp trước chìm xuyên vào khối bê tông vỉa hè**. Người đi bộ (`person #3`, vẫn cùng nhân vật bộ đồ nâu vàng) bước từ trái sang phải giữa lòng đường trước thân xe buýt; mật độ giao thông quá thưa (`total = 3`, chỉ có 1 xe con ẩn `vis = 0` sau xe buýt, đường phố hoàn toàn vắng bóng phương tiện phụ).
+- Nhận xét nhãn: Nhãn `bus #1` (`bbox = [159, 51, 683, 282]`, `vis = 0.984`) và `person #3` (`bbox = [485, 206, 49, 153]`, `vis = 1.000`) có mask và bounding box rất khít với phần pixel hiển thị (mép dưới mask bánh trước xe buýt tự động cắt ngang đúng mặt phẳng vỉa hè nơi lốp bị chìm). Không có vật quá nhỏ hay bị sót nhãn (ghế gỗ công viên bên trái không thuộc 3 lớp mục tiêu), tuy nhiên cần cân nhắc **loại ảnh này ở bước QC kịch bản** hoặc chỉ giữ nếu chấp nhận lỗi lốp xe xuyên vỉa hè và sai lệch độ sáng ban đêm.
+- Cần cải thiện kịch bản: Kiểm tra va chạm vật lý và bề rộng lòng đường trước khi spawn xe buýt (`road_width >= bus_length` hoặc đặt tại ngã tư lớn, bật kiểm tra collision với curb/sidewalk để tránh lốp xe chìm vào vỉa hè), giảm cường độ đèn ambient/baked skylight dưới gầm cầu để giữ đúng độ tối `sun = -8°`, và tăng số lượng xe lưu thông thực tế trong bán kính 40 m quanh camera.
 
 ## 24. ba18d40f.png
 
@@ -238,9 +238,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn ba18d40f.png](../labels_carla/overlay/ba18d40f.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Khung hình lại rơi vào không gian hầm ngầm nhiều cột trụ của Town03 với độ sáng rất thấp (`mean_rgb = 49.1`), vùng tiền cảnh tối đen không thấy bầu trời, mưa rơi hay sương mù ngoài trời (sai bối cảnh thời tiết S-01). Đặc biệt, một **trụ bê tông vuông khổng lồ nằm ngay chính giữa tiền cảnh** (`x ≈ 185..445`) chắn trước xe buýt (`bus #1`), cắt đôi phần nhìn thấy của xe buýt thành hai nửa rời rạc (đuôi xe bên trái và khoang lái bên phải, làm `vis` giảm xuống `0.660`), đồng thời thân xe buýt đặt vuông góc sát hàng cột hầm trông như xuyên cắt qua kết cấu công trình. Người đi bộ (`person #3`) bước từ trái sang phải **ngay phía trước mặt tối của trụ bê tông**, khiến trang phục nâu sẫm hòa lẫn gần như hoàn toàn vào nền cột tối (độ tương phản cực thấp, rất khó phát hiện bằng mắt thường trên ảnh RGB); toàn cảnh vắng vẻ (`total = 3`, chỉ có 1 xe `vis = 0` bị che kín).
+- Nhận xét nhãn: Instance mask của `bus #1` (`vis_px = 89,018`, `vis = 0.660`) tách đúng hai mảng thân xe hai bên trụ cột, nhưng do định dạng 2D `bbox_xywh = [109, 59, 628, 274]` (`172,072 px²`) lấy bao lồi chung cho cùng `instance_id = 1`, chiếc box màu vàng trùm qua cả trụ bê tông lớn lẫn người đi bộ (gần 48% diện tích trong box không phải pixel xe buýt, dễ gây nhiễu nếu chỉ huấn luyện detector dùng 2D box mà không kèm mask). Nhãn `person #3` (`bbox = [304, 207, 53, 150]`, `vis = 1.000`) bám chuẩn xác và cực kỳ giá trị cho bài toán phát hiện người đi bộ tiệp màu nền tối (hard example), nhưng với `bus #1` cần lưu ý hiện tượng một vật bị cột chia đôi làm loãng bounding box.
+- Cần cải thiện kịch bản: Cấm spawn kịch bản S-01 trong khu vực hầm ngầm có hàng cột chắn tầm nhìn trực diện camera (kiểm tra line-of-sight từ camera tới tâm xe buýt không bị static mesh `Wall`/`Pillar` cắt đôi), đồng thời đa dạng hóa màu sắc trang phục pedestrian (thêm áo sáng màu, áo mưa hoặc chi tiết phản quang) bên cạnh trang phục tối màu.
 
 ## 25. cac46a37.png
 
@@ -248,9 +248,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn cac46a37.png](../labels_carla/overlay/cac46a37.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Đây là một trong số ít khung hình **tiệm cận tốt nhất với tinh thần đêm mưa của S-01**: không gian ngã tư khu dân cư ngoại ô rất tối (`mean_rgb = 40.0`), bầu trời xám đen có lớp mù nhẹ ở hậu cảnh (`fog = 12`, `cloud = 66`), mặt nhựa đường sẫm ướt in rõ vệt phản chiếu ánh đèn hậu đỏ dưới gầm xe buýt và luồng đèn pha trắng bên phải, dù hạt mưa rơi trực tiếp trong không khí vẫn rất khó thấy. Xe buýt (`bus #1`, `vis = 0.987`) chắn ngang ngay sau vạch kẻ sang đường dành cho người đi bộ (zebra crossing) nhưng tắt hết đèn xe khiến khoang kính tối đen; phía sau đầu xe buýt bên phải có một ô tô con màu đỏ (`car #6`, `vis = 0.457`) bật đèn pha sáng rực và bị mũi xe buýt che khuất hơn một nửa. Người đi bộ (`person #3`) bước từ trái sang phải đúng trên vạch sang đường phía trước xe buýt, tạo bóng đen ngược sáng rất sát tình huống nguy hiểm thực tế.
+- Nhận xét nhãn: Box và mask của `bus #1` (`bbox = [145, 69, 547, 248]`, `vis = 0.987`), `person #3` (`bbox = [538, 211, 33, 117]`, `vis = 1.000`) và `car #6` (`bbox = [664, 235, 57, 36]`, `vis = 0.457`) đều ôm khít đối tượng và **nên giữ toàn bộ** vì phản ánh đúng ca khó ban đêm có che khuất. Tuy nhiên, `car #2` (`bbox = [294, 283, 3, 3]`, diện tích vỏn vẹn `9 px²`, chỉ có `7 px` hiển thị với `vis = 0.002`) chỉ là một chấm đỏ li ti lọt qua khe gầm sát bánh sau xe buýt, hoàn toàn vô nghĩa về mặt thị giác nên **bắt buộc phải lọc bỏ** (cùng 12 xe và 1 người `vis = 0` ẩn ngoài tầm nhìn); không có vật thể nào bị thiếu nhãn.
+- Cần cải thiện kịch bản: Giữ nguyên cấu hình ánh sáng/độ ướt mặt đường của frame này làm mẫu chuẩn, nhưng cần bật đèn định vị/đèn pha cho xe buýt, tăng hiệu ứng hạt mưa trước ống kính camera (screen-space raindrops/streaks) để thấy rõ `rain = 42`, và bổ sung thêm 1 người đi bộ thứ hai lấp ló từ phía sau mũi xe buýt đúng như mô tả S-01.
 
 ## 26. d5f2d73a.png
 
@@ -258,9 +258,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn d5f2d73a.png](../labels_carla/overlay/d5f2d73a.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bối cảnh đường đôi chạy dọc dưới gầm cầu sắt trên cao màu vàng bên trái và sát dãy nhà tường gạch đỏ bên phải; dù góc trời phải có màu chập tối (`sun = -8°`), ánh sáng tổng thể lại quá sáng và đều (`mean_rgb = 94.9`), mặt đường lộ rõ **lỗi đồ họa chia ô bàn cờ (checkerboard shading artifact)** ở tiền cảnh thay vì phản xạ nước mưa tự nhiên, đồng thời cửa sổ tầng 2 ngôi nhà bên phải có texture phát sáng loang lổ rất giả. Xe buýt (`bus #1`, `vis = 0.987`) nằm chắn ngang mặt đường với đầu xe dí sát vỉa hè và tường gạch bên phải (hầu như không còn khoảng lùi hợp lý), viền nóc xe bị lóa sáng nhẹ; người đi bộ (`person #3` — tiếp tục lặp lại cùng model nhân vật và dáng đi từ trái sang phải) cắt ngang vạch phân làn trắng trước thân xe. Ở tít xa cuối đại lộ dưới gầm cầu bên trái (`x = 113, y = 230`) có một xe con (`car #4`) bé như đầu kim; ngoài ra không có xe gần nào xuất hiện.
+- Nhận xét nhãn: `bus #1` (`bbox = [211, 52, 654, 279]`, `vis = 0.987`) và `person #3` (`bbox = [482, 209, 48, 146]`, `vis = 1.000`) được gán box và mask chính xác, **nên giữ**. Trường hợp đáng chú ý nhất là `car #4` (`bbox = [113, 230, 9, 4]`, diện tích chỉ `36 px²`, `27 px` hiển thị) nhưng lại có **`vis = 1.000`** vì xe ở quá xa chứ không bị vật cản che khuất: đây là minh chứng điển hình cho thấy nếu chỉ lọc theo `visibility` sẽ để lọt các vật thể siêu nhỏ không thể phân biệt bằng mắt thường — **cần lọc bỏ `car #4`** bằng điều kiện kích thước tối thiểu (ví dụ `w < 15 px` hoặc `h < 15 px`). Không có vật thể nào thấy rõ mà thiếu nhãn.
+- Cần cải thiện kịch bản: Kết hợp đồng thời hai điều kiện lọc nhãn tự động (`visibility >= 0.15` **và** `min(width, height) >= 15 px` hoặc `area >= 300 px²`), sửa lỗi shader phản xạ mặt đường dạng ô vuông bằng cách tinh chỉnh roughness/planar reflection của vật liệu nhựa đường ướt, và đặt xe con phụ ở cự ly trung bình (15–35 m) thay vì quá xa trên 100 m.
 
 ## 27. dc597ecd.png
 
@@ -268,9 +268,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn dc597ecd.png](../labels_carla/overlay/dc597ecd.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Đây là khung hình **tối nhất trong toàn bộ 10 ảnh cuối** (`mean_rgb = 30.7`), chụp tại đoạn đường dốc dẫn xuống hầm/cầu chui bị kẹp giữa hai bờ tường chắn bê tông cao (mảng tường nâu sẫm bên trái chiếm trọn 1/3 khung hình, tường ốp gạch lục giác bên phải). Mặt đường nhựa đen bóng ướt phản chiếu ánh sáng điểm khá giống đêm mưa, nhưng vị trí xe buýt (`bus #1`, `vis = 0.797`) lại **phi lý nặng về mặt hình học giao thông**: xe nằm chắn ngang giữa họng dốc hẹp khiến khoảng 20% phần đuôi xe bị bờ tường chắn bên trái che khuất (hoặc cắm sát vào tường), trong khi đầu xe bên phải dí sát tường đối diện và chiếu vệt đèn pha lên mặt tường phải. Người đi bộ (`person #3`) bước từ trái sang phải sát rìa tường trái ngay trước hốc bánh sau màu đen của xe buýt; do ảnh quá tối và quần áo sẫm màu trùng nền lốp xe, phần thân trên gần như chìm hẳn vào bóng tối, chỉ nhận ra nhờ vệt sáng phản chiếu dưới mặt đường ướt ngay dưới chân.
+- Nhận xét nhãn: Box và mask của `bus #1` (`bbox = [342, 78, 492, 243]`, `vis = 0.797`) cắt thẳng chuẩn xác dọc theo mép bờ tường chắn bên trái và bao kín tới gương chiếu hậu phải; nhãn `person #3` (`bbox = [383, 209, 29, 131]`, `vis = 1.000`) bám sát biên người dù mắt thường rất khó tách khỏi nền tối trên ảnh RGB. Cả hai nhãn đều chính xác và **nên giữ làm mẫu kiểm thử độ bền (robustness) trong điều kiện thiếu sáng cực đoan + che khuất bởi tường**, song cần loại bỏ 12 actor `vis = 0` (`6 car`, `6 person`) nằm khuất sau hai bờ tường; không có vật thể nào bị thiếu nhãn.
+- Cần cải thiện kịch bản: Bật đèn pha của chính xe gắn camera (ego-vehicle low beam) để chiếu sáng vùng tiền cảnh cách 10–15 m giống dashcam thực tế ban đêm, đồng thời ràng buộc chỉ spawn xe buýt chắn ngang tại nút giao thông (junction) thay vì giữa hai tường chắn dốc hầm không có lối rẽ.
 
 ## 28. e04b23dc.png
 
@@ -278,9 +278,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn e04b23dc.png](../labels_carla/overlay/e04b23dc.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Bối cảnh ngã tư đô thị lớn nhiều làn xe với tòa nhà cao tầng uốn cong bên phải và nhà chờ xe buýt nhỏ ở xa bên trái; bầu trời xám tối (`sun = -8°`) nhưng đèn cao áp chiếu quá đều (`mean_rgb = 93.5`) làm mặt đường xám sáng, thiếu hẳn hạt mưa rơi và độ loang bóng đặc trưng của `rain = 42`. Xe buýt (`bus #1`, `vis = 0.980`) đỗ chắn ngang qua 3 làn đường kèm quầng sáng bloom dọc viền nóc trắng, và phần **đáy lốp trước bên phải bị lún nhẹ xuyên xuống mặt nhựa đường**. Điểm tích cực hiếm hoi là khung hình xuất hiện **2 người đi bộ cùng lúc**: `person #3` (nhân vật bộ đồ nâu vàng quen thuộc) bước từ trái sang phải vừa qua khỏi bánh trước xe buýt, và `person #29` (nam giới mặc áo sơ mi caro, quần jean xanh) đứng trên vỉa hè sát mép phải ảnh; tuy nhiên `person #29` lại đứng quay mặt úp vào bức tường trắng bất động khá thiếu tự nhiên thay vì đóng vai người đi bộ thứ hai khuất sau xe buýt như kịch bản S-01 mong muốn. Dù tổng actor lên tới `total = 38`, có tới 35 actor (`22 car`, `13 person`) có `vis = 0` nên lòng đường rộng mênh mông vẫn không thấy bóng dáng chiếc ô tô con nào.
+- Nhận xét nhãn: Cả 3 đối tượng hiển thị gồm `bus #1` (`bbox = [97, 61, 670, 274]`, `vis = 0.980`), `person #3` (`bbox = [665, 206, 53, 152]`, `vis = 1.000`) và `person #29` (`bbox = [904, 207, 40, 92]`, `vis = 0.999`) đều có bounding box và instance mask ôm sát, kích thước đủ lớn (`> 3,600 px²`) nên **giữ lại toàn bộ**; 35 actor `vis = 0` cần lược bỏ khi xuất nhãn huấn luyện detector. Không có đối tượng thuộc 3 lớp mục tiêu nào bị bỏ sót nhãn.
+- Cần cải thiện kịch bản: Điều chỉnh logic spawn giao thông nền tập trung vào các làn đường nằm trong frustum góc nhìn camera (bán kính 15–50 m) thay vì rải ngẫu nhiên toàn bản đồ Town03 gây lãng phí 35 actor `vis = 0`, sửa hướng đi AI pedestrian trên vỉa hè để không đứng úp mặt vào tường, và thêm actor người đi bộ thứ hai bước lấp ló ngay sau đầu xe buýt (`vis ≈ 0.3–0.6`).
 
 ## 29. e2d4c819.png
 
@@ -288,9 +288,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn e2d4c819.png](../labels_carla/overlay/e2d4c819.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Ngã tư rộng có đảo phân cách bê tông bên trái, cột đèn tín hiệu đang bật vàng/xanh bên trái và trụ đèn giao thông trắng cỡ lớn bật đèn đỏ kèm đèn đường sáng bên phải (`mean_rgb = 84.4`). Bầu trời tối đúng giờ chập tối (`-8°`), nhưng mặt đường nhựa lại khô lì màu xám nhạt, gần như mất sạch hiệu ứng mưa `rain = 42` và sương `fog = 12`; bên vỉa hè phải xuất hiện mảng sáng kẻ ô vuông (pixelated lightmap/shadow artifact) kém chân thực, còn thân trắng xe buýt phát quầng sáng bloom mạnh. Xe buýt (`bus #1`, `vis = 0.982`) đỗ chắn ngang vạch dừng ngã tư và tắt đèn; dưới gầm đuôi xe buýt hắt nhẹ ánh đỏ từ đèn hậu của một xe con đỗ phía sau nhưng bản thân chiếc xe đó bị thân xe buýt che kín 100%. Người đi bộ (`person #3` — vẫn trùng lặp duy nhất model nhân vật nâu vàng) bước từ trái sang phải ngang qua bánh sau xe buýt, có bóng đổ mờ dưới chân.
+- Nhận xét nhãn: Mask và box của `bus #1` (`bbox = [227, 75, 598, 245]`, `vis = 0.982`) và `person #3` (`bbox = [404, 209, 40, 131]`, `vis = 1.000`) đều chính xác, **nên giữ cả hai** (lưu ý cạnh phải box `bus #1` mở rộng tới `x = 825` để bao trọn gương chiếu hậu vươn dài sát cột đèn trắng, hoàn toàn đúng quy chuẩn gán nhãn mô phỏng). Toàn bộ 10 actor bị che khuất hoàn toàn (`8 car`, `2 person` có `vis = 0`, bao gồm cả chiếc xe phát ánh đèn đỏ dưới gầm xe buýt) đã được gán `bbox = null` hợp lý; các thùng rác xanh góc phải không thuộc lớp gán nhãn nên không có lỗi sót nhãn.
+- Cần cải thiện kịch bản: Dịch vị trí xe con phía sau xe buýt lệch sang trái hoặc phải 1.5–2 m để lộ một phần đầu/đuôi xe (`vis ≈ 0.3–0.7`) thay vì bị xe buýt che kín hoàn toàn (`vis = 0`), tăng độ ướt mặt đường (`wetness` và `precipitation_deposits`) để tái tạo phản xạ mưa đêm, và giảm cường độ post-processing bloom trên sơn trắng của xe buýt.
 
 ## 30. f49a4e3a.png
 
@@ -298,12 +298,21 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn f49a4e3a.png](../labels_carla/overlay/f49a4e3a.png)
 
-- Hiện trạng: 
-- Nhận xét nhãn: 
-- Cần cải thiện kịch bản: 
+- Hiện trạng: Khung hình chụp trên đoạn đường chạy dọc bờ tường chắn bê tông ghép khối cao bên phải và hàng rào gạch đỏ kèm rặng cây tùng bên trái; bầu trời tím xám đục thể hiện được phần nào chập tối có sương mù nhẹ (`sun = -8°`, `fog = 12`, `mean_rgb = 83.6`) và góc trái dưới mặt đường thấp thoáng vài vệt mưa rơi mảnh, dù mặt nhựa đường vẫn khá khô và ít phản chiếu. Tuy nhiên, bố cục vật lý lại **rất phi thực tế**: xe buýt (`bus #1`, `vis = 0.985`) đỗ vuông góc chắn ngang đường với **đầu xe chúc thẳng sát vào bức tường chắn bê tông cao bên phải (cách tường chưa đầy 1 m)** và bật đèn pha chiếu lóa trắng xóa (`RGB = 255`) lên mặt tường, trong khi người đi bộ (`person #3`, vẫn model nhân vật nâu vàng) cũng bước ngang từ trái sang phải hướng thẳng vào bức tường kín đó. Dưới khoảng sáng gầm phía đuôi xe buýt lộ ra một dải hẹp gầm và lốp của một ô tô con (`car #2`, `vis = 0.094`) bị thân xe buýt che hơn 90%; 34 actor còn lại (`25 car`, `9 person`) đều có `vis = 0`.
+- Nhận xét nhãn: Nhãn `bus #1` (`bbox = [275, 89, 539, 226]`, `vis = 0.985`) và `person #3` (`bbox = [599, 211, 38, 117]`, `vis = 1.000`) bám khít biên vật thể, **nên giữ** nếu chỉ xét chất lượng gán nhãn đối tượng chính. Riêng `car #2` (`bbox = [295, 278, 81, 11]`, diện tích `891 px²`, `428 px` hiển thị, `vis = 0.094`) tuy có chiều ngang `81 px` nhưng chiều cao chỉ `11 px` (tỷ lệ dẹt `7.4:1`), chỉ thấy gầm đen và mép đáy bánh xe lấp ló dưới gầm xe buýt chứ không còn đặc trưng hình thái ô tô — **nên lọc bỏ** (áp ngưỡng `visibility >= 0.15` và `min_side >= 15 px`) để tránh mô hình học nhầm bóng tối dưới gầm xe buýt là `car`; không có đối tượng nào bị thiếu nhãn.
+- Cần cải thiện kịch bản: Chỉ kích hoạt kịch bản người băng qua đường trước xe buýt tại vị trí có lối sang đường/vỉa hè thông thoáng hai bên (loại bỏ các đoạn đường bị chắn bởi tường bê tông kín không lối thoát), xoay xe buýt song song hoặc chếch nhẹ theo làn đỗ xe thay vì cắm vuông góc vào tường, đồng thời random hóa blueprint người đi bộ (`walker.pedestrian.*` gồm trẻ em, người lớn nhiều trang phục và hướng đi ngược lại từ phải sang trái).
 
 ## Tổng kết cả lô
 
-- 3 vấn đề lặp lại nhiều nhất: 
-- Tình huống còn thiếu: 
-- Đề xuất kịch bản cho lần chạy sau: 
+- 3 vấn đề lặp lại nhiều nhất:
+  1. **Sai lệch tư thế xe buýt, lỗi va chạm hình học (mesh clipping) và thiếu che khuất thực chất ở người đi bộ chính (`person #3`):** Trong cả 30/30 ảnh, xe buýt Mitsubishi Fuso Rosa (`bus #1`) đều bị ép đặt xoay ngang cứng nhắc ~`90°` chắn ngang 2–3 làn đường thay vì dừng đón/trả khách tự nhiên dọc lề, dẫn đến hàng loạt lỗi vật lý nặng như đuôi xe đâm xuyên thân cây và dải phân cách (`02`), bánh xe lún chìm vào vỉa hè/mặt đường (`05, 12, 15, 23, 28`), bánh trước lơ lửng trên không (`01, 03, 06`), lao đầu lên bãi cỏ (`10`), bị kẹt cứng trong hầm hẹp (`08, 22, 24`) hoặc cắm sát mặt tường bê tông/trụ cầu cạn dưới `1 m` (`13, 20, 27, 30`). Nghiêm trọng hơn, ở cả 30/30 ảnh, nhân vật `person #3` dùng lặp đi lặp lại **duy nhất 1 blueprint** (phụ nữ mặc đồ bảo hộ kaki nâu có đệm gối đen) và **luôn đi hoàn toàn phía trước thân xe buýt** với `visibility = 0.999–1.000` — không có bất kỳ frame nào bắt được khoảnh khắc người đi bộ lấp ló bước ra từ phía sau mũi/đuôi xe buýt với che khuất bán phần (`visibility ~ 0.3–0.7`) đúng trọng tâm bài toán điểm mù của kịch bản S-01.
+  2. **Ánh sáng, thời tiết đêm mưa (`sun = -8°`, `rain = 42`, `fog = 12`) không nhất quán và rơi nhầm vào hầm kín:** Đa số ảnh có độ sáng trung bình cao bất thường (`mean_rgb = 85–110.4` như ở `01, 03, 08, 09, 12, 16, 18, 23, 26, 28`), mặt nhựa đường khô nhạt và lộ rõ lỗi đồ họa ghép ô bàn cờ/lưới đa giác (`10, 11, 17, 20, 26, 29`), hầu như không thấy hạt mưa rơi trong không trung; chỉ rất ít frame (`19, 25, 27`) đạt độ tối và phản xạ mặt đường ướt đêm mưa thuyết phục. Ngoài ra có tới 3 frame (`08, 22, 24`) spawn ngay bên trong hầm bê tông ngầm của `Town03`, làm vô hiệu hóa hoàn toàn bầu trời chập tối, mưa và sương mù (hoặc gây nghịch lý mặt đường ướt sũng dù nằm sâu dưới trần hầm ở `08`).
+  3. **Lãng phí actor ngoài khung nhìn (`visibility = 0.0`) và nhiễu nhãn mảnh vụn siêu nhỏ/hẹp dưới gầm xe buýt:** Dù nhiều frame sinh tới `28–43` actor (thậm chí `15. 72f550e0.png` sinh `43` actor vượt trần kịch bản, trong khi `11, 17, 23, 24` chỉ sinh `3` actor), phần lớn phương tiện và người đi bộ lại spawn rải rác khuất sau tường/nhà (`visibility = 0.0`, `bbox = null`), khiến chỉ có **6/30 ảnh** (`04, 07, 13, 14, 21, 25`) thấy rõ ô tô phụ và **2/30 ảnh** (`16, 28`) có người đi bộ thứ hai (nhưng đứng đơ cứng trên vỉa hè). Đồng thời, bộ xuất nhãn tự động để lọt nhiều box `car` vô nghĩa chỉ lộ khe gầm/chấm đèn vài pixel dưới bụng xe buýt (`05`: `77×5 px, vis=0.012`; `08`: `38×9 px, vis=0.031`; `13`: `80×6 px, vis=0.028`; `21`: `6×2 px, vis=0.001`; `25`: `3×3 px, vis=0.002`; `30`: `81×11 px, vis=0.094`), xe ở quá xa (`26`: `9×4 px` dù `vis=1.000`), hoặc box `bus` bị cột hầm cắt đôi chứa ~48% pixel nền cột (`24`: `vis=0.660`).
+- Tình huống còn thiếu:
+  - Pha nguy hiểm cốt lõi nhất: **người đi bộ (đặc biệt là trẻ em thấp nhỏ) đang ló ra một phần (`visibility = 0.25–0.65`) từ phía sau đầu hoặc đuôi xe buýt đang đỗ dọc lề**.
+  - Đa dạng ngoại hình, độ tuổi, tư thế và trang phục người đi bộ (trẻ em đeo cặp, người mặc áo mưa/cầm ô che khuất đầu-vai, quần áo tối màu đêm mưa, nhóm nhiều người sang đường cùng lúc, người đi bộ từ cả hai chiều ở cự ly đa dạng `6–25 m`).
+  - Môi trường và đặc thù giao thông thực tế tại Việt Nam: ngõ/hẻm hẹp nhà ống có ô tô đỗ lấn làn, giờ cao điểm đông đúc nhiều xe buýt/ô tô con/người đi xe hai bánh đan xen che khuất lẫn nhau, mưa lớn ban đêm kèm lóa đèn pha ngược chiều trên mặt nhựa ướt loáng, cũng như sương mù dày hoặc nắng gắt chiếu ngược sáng trực diện camera (contra-jour glare).
+- Đề xuất kịch bản cho lần chạy sau:
+  - **Kiểm soát hình học & vật lý khi spawn:** Lọc bỏ toàn bộ waypoint trong hầm chui/dưới gầm kín (dùng raycast hướng thẳng lên trời kiểm tra không vướng trần) và các đoạn kẹp giữa hai tường chắn không có vỉa hè; đặt xe buýt đỗ song song sát lề phải hoặc chếch góc nhỏ `10°–25°` tại trạm dừng/vạch sang đường với cự ly `10–14 m`, bật kiểm tra va chạm (`collision check`) với vỉa hè, cây cối, cột trụ và chạy ổn định vật lý (`world.tick()` `10–20` bước kèm `set_simulate_physics(True)`) trước khi chụp để xóa triệt để lỗi bánh xe lún hoặc lơ lửng; giãn khoảng cách tối thiểu `>= 80 m` giữa các điểm lấy mẫu trên `Town03` (hoặc thêm `Town01, Town05, Town10HD`) để tránh lặp nền.
+  - **Thiết kế quỹ đạo che khuất & giao thông trong FOV:** Cho 1–2 người đi bộ với blueprint ngẫu nhiên (`walker.pedestrian.*`, bao gồm cả model trẻ em và nhiều màu trang phục) xuất phát từ vỉa hè **phía sau mũi xe buýt**, chụp chuỗi nhiều thời điểm khi `visibility` tăng dần từ `0.25 -> 0.60 -> 1.00`; giới hạn vùng spawn `3–6` xe con (`car`) nằm trực tiếp trong hình nón tầm nhìn camera (`15–45 m`) ở làn kế bên và làn ngược chiều, đồng thời bật đầy đủ đèn pha/đèn hậu/đèn nội thất (`VehicleLightState.Position | LowBeam`) cho cả xe ego, xe buýt và xe phụ.
+  - **Hiệu chỉnh thời tiết & bộ lọc hậu xử lý nhãn kép:** Hạ `sun_altitude_angle` xuống `-10°` đến `-15°`, tăng `precipitation = 70–85`, `precipitation_deposits = 75–90`, `wetness = 85–95`, `fog_density = 15–25` để tạo hạt mưa và vũng nước phản chiếu thật hơn; ở khâu xuất nhãn tự động, áp dụng đồng thời **hai ngưỡng lọc kép**: `visibility >= 0.15` **và** `min(width, height) >= 15 px` (kèm diện tích `area >= 300 px²` và gắn cờ `occluded = 1` khi `visibility < 0.75`), đồng thời loại bỏ hoàn toàn các bản ghi `visibility = 0.0` và đánh dấu kiểm tra thủ công các box bị vật cản tĩnh chia cắt rời rạc.
